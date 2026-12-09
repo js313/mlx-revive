@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <activity
+                android:name=".ui.MainActivity"
+                android:exported="false"
+                android:label="@string/app_name"
+                android:launchMode="singleTask"
+                android:screenOrientation="landscape"
+                android:theme="@style/Theme.VLC"
+                tools:ignore="LockedOrientationActivity" />
+        <activity
+                android:name=".ui.MediaInfoActivity"
+                android:exported="false"
+                android:label="@string/app_name"
+                android:screenOrientation="landscape"
+                android:theme="@style/Theme.VLC"
+                tools:ignore="LockedOrientationActivity" />
+        <activity
+                android:name=".ui.VideoGroupFolderActivity"
+                android:exported="false"
+                android:label="@string/app_name"
+                android:theme="@style/Theme.VLC" />
+        <activity
+                android:name=".ui.BrowserActivity"
+                android:exported="false"
+                android:label="@string/app_name"
+                android:theme="@style/Theme.VLC" />
+        <activity
+                android:name=".ui.AudioCategoryActivity"
+                android:label="@string/app_name"
+                android:theme="@style/Theme.VLC"
+                tools:ignore="LockedOrientationActivity" />
+        <activity
+                android:name=".ui.OnboardingActivity"
+                android:label="@string/app_name"
+                android:screenOrientation="landscape"
+                android:theme="@style/Theme.VLC.TV.Onboarding"
+                tools:ignore="LockedOrientationActivity" />
+        <activity
+                android:name=".ui.StreamActivity"
+                android:exported="true"
+                android:screenOrientation="landscape"
+                android:theme="@style/Theme.VLC.Black"
+                tools:ignore="LockedOrientationActivity" />
+        <activity
+                android:name=".ui.SearchActivity"
+                android:exported="true"
+                android:screenOrientation="landscape"
+                android:theme="@style/Theme.VLC.Black"
+                tools:ignore="LockedOrientationActivity" />
+        <activity
+                android:name=".ui.AudioPlayerActivity"
+                android:allowTaskReparenting="true"
+                android:exported="true"
+                android:launchMode="singleTask"
+                android:screenOrientation="landscape"
+                android:theme="@style/Theme.VLC"
+                tools:ignore="LockedOrientationActivity" />
+        <activity
+                android:name=".ui.preferences.PreferencesActivity"
+                android:screenOrientation="landscape"
+                android:theme="@style/Theme.VLC"
+                tools:ignore="LockedOrientationActivity" />
+        <activity
+                android:name=".ui.EqualizerActivity"
+                android:screenOrientation="landscape"
+                android:theme="@style/Theme.VLC"
+                tools:ignore="LockedOrientationActivity" />
+        <activity
+                android:name=".ui.PinCodeTvActivity"
+                android:screenOrientation="landscape"
+                android:theme="@style/Theme.VLC"
+                tools:ignore="LockedOrientationActivity" />
+        <activity
+                android:name=".ui.AboutActivity"
+                android:screenOrientation="landscape"
+                android:theme="@style/Theme.VLC.Black"
+                tools:ignore="LockedOrientationActivity" />
+        <activity
+                android:name=".ui.ColorPickerActivity"
+                android:screenOrientation="landscape"
+                android:theme="@style/Theme.VLC.Material.TV"
+                tools:ignore="LockedOrientationActivity" /> <!-- Provides search suggestions for keywords against video meta data. -->
+        <provider
+                android:name=".util.TVSearchProvider"
+                android:authorities="@string/tv_provider_authority"
+                android:exported="true">
+            <path-permission
+                    android:pathPrefix="/search"
+                    android:readPermission="android.permission.GLOBAL_SEARCH" />
+        </provider>
+    </application>
+
+</manifest>
