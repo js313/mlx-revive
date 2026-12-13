@@ -20,6 +20,13 @@
             android:layout_height="match_parent"
             android:fitsSystemWindows="false" />
 
+    <View
+            android:id="@+id/player_night_dimming"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/black"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
 
     <androidx.appcompat.widget.ViewStubCompat
             android:id="@+id/player_seek_stub"
@@ -81,7 +88,7 @@
                 android:layout_height="80dp"
                 android:layout_gravity="center"
                 android:visibility="invisible"
-                app:srcCompat="@drawable/ic_cone_o" />
+                app:srcCompat="@drawable/mx_player_pro_logo" />
 
         <androidx.appcompat.widget.ViewStubCompat
                 android:id="@+id/player_info_stub"

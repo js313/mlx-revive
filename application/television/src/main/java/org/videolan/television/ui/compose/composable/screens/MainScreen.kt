@@ -427,7 +427,7 @@ fun Tabs(
                             Spacer(modifier = Modifier.weight(1f))
                             Spacer(modifier = Modifier.width(48.dp))
                             Image(
-                                painter = painterResource(id = R.drawable.icon),
+                                painter = painterResource(id = R.drawable.mx_player_pro_logo),
                                 contentDescription = stringResource(id = R.string.app_name),
                                 modifier = Modifier
                                     .padding(end = 16.dp)

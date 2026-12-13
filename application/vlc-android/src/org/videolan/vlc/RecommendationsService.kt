@@ -89,7 +89,7 @@ class RecommendationsService : IntentService("RecommendationService"), Coroutine
                         .setColor(ContextCompat.getColor(this, R.color.orange800))
                         .setCategory(Notification.CATEGORY_RECOMMENDATION)
                         .setLargeIcon(BitmapUtil.getPicture(mw))
-                        .setSmallIcon(R.drawable.icon)
+                        .setSmallIcon(R.drawable.mx_player_pro_monochrome)
                         .setContentIntent(buildPendingIntent(mw, id))
         ).build()
         // post the recommendation to the NotificationManager

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Artwork from the MX Player Pro (com.mxtech.videoplayer.pro) listing on Aptoide. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/mx_player_pro_logo"
+    android:inset="22.22%" />
