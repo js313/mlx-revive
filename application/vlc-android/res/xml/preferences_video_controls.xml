@@ -48,6 +48,14 @@
                 app:iconSpaceReserved="false"
                 app:singleLineTitle="false" />
         <CheckBoxPreference
+                android:defaultValue="true"
+                android:dependency="enable_brightness_gesture"
+                android:key="enable_night_dimming"
+                android:summary="@string/enable_night_dimming_summary"
+                android:title="@string/enable_night_dimming_title"
+                app:iconSpaceReserved="false"
+                app:singleLineTitle="false" />
+        <CheckBoxPreference
                 app:singleLineTitle="false"
                 android:defaultValue="false"
                 android:key="save_brightness"

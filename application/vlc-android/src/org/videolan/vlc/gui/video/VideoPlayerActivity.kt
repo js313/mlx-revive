@@ -73,6 +73,7 @@ import android.widget.SeekBar.OnSeekBarChangeListener
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -145,6 +146,7 @@ import org.videolan.tools.ENABLE_BRIGHTNESS_GESTURE
 import org.videolan.tools.ENABLE_DOUBLE_TAP_PLAY
 import org.videolan.tools.ENABLE_DOUBLE_TAP_SEEK
 import org.videolan.tools.ENABLE_FASTPLAY
+import org.videolan.tools.ENABLE_NIGHT_DIMMING
 import org.videolan.tools.ENABLE_SCALE_GESTURE
 import org.videolan.tools.ENABLE_SEEK_BUTTONS
 import org.videolan.tools.ENABLE_SWIPE_SEEK
@@ -158,6 +160,7 @@ import org.videolan.tools.KEY_VIDEO_CONFIRM_RESUME
 import org.videolan.tools.KEY_VIDEO_MATCH_FRAME_RATE
 import org.videolan.tools.LAST_LOCK_ORIENTATION
 import org.videolan.tools.LOCK_USE_SENSOR
+import org.videolan.tools.NIGHT_DIMMING_VALUE
 import org.videolan.tools.POPUP_FORCE_LEGACY
 import org.videolan.tools.PREF_TIPS_SHOWN
 import org.videolan.tools.SAVE_BRIGHTNESS
@@ -313,8 +316,16 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
     private var isMute = false
     private var volSave: Int = 0
     internal var volume: Float = 0.toFloat()
-    internal var originalVol: Float = 0.toFloat()
     private var warningToast: Toast? = null
+
+    private var nightDimmingOverlay: View? = null
+    private var nightDimming = 0f
+    internal val isNightDimmingEnabled: Boolean
+        get() = nightDimmingOverlay != null && !isTv && !AndroidDevices.isChromeBook &&
+                settings.getBoolean(ENABLE_BRIGHTNESS_GESTURE, true) &&
+                settings.getBoolean(ENABLE_NIGHT_DIMMING, true)
+    internal val isAtBrightnessFloor: Boolean
+        get() = nightDimming == 0f && window.attributes.screenBrightness in 0f..MIN_SCREEN_BRIGHTNESS
 
     internal var fov: Float = 0.toFloat()
     lateinit var touchDelegate: VideoTouchDelegate
@@ -544,6 +555,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         enableCloneMode = clone ?: settings.getBoolean(KEY_ENABLE_CLONE_MODE, false)
         displayManager = DisplayManager(this, PlaybackService.renderer, false, enableCloneMode, isBenchmark)
         setContentView(if (displayManager.isPrimary) R.layout.player else R.layout.player_remote_control)
+        nightDimmingOverlay = findViewById(R.id.player_night_dimming)
 
 
         rootView = findViewById(R.id.player_root)
@@ -604,6 +616,11 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
 
         // Extra initialization when no secondary display is detected
         isTv = Settings.showTvUi
+        if (isNightDimmingEnabled) {
+            val savedDimming = if (settings.getBoolean(SAVE_BRIGHTNESS, false))
+                settings.getFloat(NIGHT_DIMMING_VALUE, 0f) else 0f
+            setNightDimming(savedInstanceState?.getFloat(NIGHT_DIMMING_VALUE, savedDimming) ?: savedDimming)
+        }
         if (displayManager.isPrimary) {
             // Orientation
             // Tips
@@ -748,6 +765,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         super.onResume()
         isShowingDialog = false
         waitingForPin = false
+        if (nightDimming > 0f && !isNightDimmingEnabled) setNightDimming(0f)
 
         /*
          * Set listeners here to avoid NPE when activity is closing
@@ -820,6 +838,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putFloat(NIGHT_DIMMING_VALUE, nightDimming)
         if (videoUri != null && "content" != videoUri?.scheme) {
             outState.putLong(KEY_TIME, savedTime)
             if (playlistModel == null) outState.putParcelable(KEY_URI, videoUri)
@@ -1008,12 +1027,17 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         // Save brightness if user wants to
         if (settings.getBoolean(SAVE_BRIGHTNESS, false)) {
             val brightness = window.attributes.screenBrightness
-            if (brightness != -1f) settings.putSingle(BRIGHTNESS_VALUE, brightness)
+            if (brightness != -1f) settings.edit {
+                putFloat(BRIGHTNESS_VALUE, brightness)
+                if (isOnPrimaryDisplay) putFloat(NIGHT_DIMMING_VALUE, nightDimming)
+            }
         }
     }
 
     private fun restoreBrightness() {
-        if (settings.getBoolean(SAVE_BRIGHTNESS, false)) {
+        if (nightDimming > 0f) {
+            setWindowBrightness(MIN_SCREEN_BRIGHTNESS)
+        } else if (settings.getBoolean(SAVE_BRIGHTNESS, false)) {
             val brightness = settings.getFloat(BRIGHTNESS_VALUE, -1f)
             if (brightness != -1f) setWindowBrightness(brightness)
         }
@@ -1530,7 +1554,6 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
             else
                 audiomanager.getStreamVolume(AudioManager.STREAM_MUSIC) - 1
             vol = vol.coerceAtLeast(0).coerceAtMost(audioMax * if (isAudioBoostEnabled) 2 else 1)
-            originalVol = vol.toFloat()
             setAudioVolume(vol)
         }
     }
@@ -1826,16 +1849,14 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
     internal fun initAudioVolume() = service?.let { service ->
         if (service.volume <= 100) {
             volume = audiomanager.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat()
-            originalVol = audiomanager.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat()
         } else {
             volume = service.volume.toFloat() * audioMax / 100
         }
     }
 
-    //Toast that appears only once
-    fun displayWarningToast() {
+    internal fun displayWarningToast(@StringRes message: Int) {
         warningToast?.cancel()
-        warningToast = Toast.makeText(application, R.string.audio_boost_warning, Toast.LENGTH_SHORT).apply {
+        warningToast = Toast.makeText(application, message, Toast.LENGTH_SHORT).apply {
             setGravity(Gravity.LEFT or Gravity.BOTTOM, 16.dp, 0)
             show()
         }
@@ -1886,13 +1907,31 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         overlayDelegate.showInfo(if (isMute) R.string.sound_off else R.string.sound_on, 1000)
     }
 
-    internal fun changeBrightness(delta: Float) {
-        // Estimate and adjust Brightness
-        val lp = window.attributes
-        var brightness = (lp.screenBrightness + delta).coerceIn(0.01f, 1f)
+    internal fun changeBrightness(delta: Float, allowNightDimming: Boolean = false) {
+        val windowBrightness = window.attributes.screenBrightness
+        val wasDimming = nightDimming > 0f
+        val level = if (wasDimming) -nightDimming else (windowBrightness - MIN_SCREEN_BRIGHTNESS).coerceAtLeast(0f)
+        val nightDimmingEnabled = isNightDimmingEnabled
+        val minimumLevel = if (nightDimmingEnabled && (allowNightDimming || wasDimming)) -1f else 0f
+        val newLevel = (level + delta).coerceIn(minimumLevel, 1f - MIN_SCREEN_BRIGHTNESS)
+        val brightness = newLevel.coerceAtLeast(0f) + MIN_SCREEN_BRIGHTNESS
+
         setWindowBrightness(brightness)
-        brightness = (brightness * 100).roundToInt().toFloat()
-        overlayDelegate.showBrightnessBar(brightness.toInt())
+        setNightDimming((-newLevel).coerceAtLeast(0f))
+        val percent = when {
+            nightDimming > 0f -> -(nightDimming * 100).roundToInt().coerceAtLeast(1)
+            nightDimmingEnabled && newLevel == 0f -> 0
+            else -> (brightness * 100).roundToInt()
+        }
+        overlayDelegate.showBrightnessBar(percent)
+    }
+
+    private fun setNightDimming(level: Float) {
+        nightDimming = level.coerceIn(0f, 1f)
+        nightDimmingOverlay?.apply {
+            alpha = nightDimming * MAX_NIGHT_DIMMING_ALPHA
+            visibility = if (nightDimming > 0f) View.VISIBLE else View.GONE
+        }
     }
 
     private fun setWindowBrightness(brightness: Float) {
@@ -2557,20 +2596,27 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
     /**
      * Callback called when a Control setting has been changed in the advanced options
      */
-    fun onChangedControlSetting(key: String) = when(key) {
-        KEY_AUDIO_BOOST -> isAudioBoostEnabled = settings.getBoolean(KEY_AUDIO_BOOST, true)
-        ENABLE_VOLUME_GESTURE, ENABLE_BRIGHTNESS_GESTURE, ENABLE_DOUBLE_TAP_SEEK, ENABLE_DOUBLE_TAP_PLAY, ENABLE_SWIPE_SEEK, ENABLE_SCALE_GESTURE, ENABLE_FASTPLAY -> touchDelegate.touchControls = generateTouchFlags()
-        SCREENSHOT_MODE -> {
-            touchDelegate.touchControls = generateTouchFlags()
-            overlayDelegate.updateScreenshotButton()
+    fun onChangedControlSetting(key: String) {
+        when (key) {
+            KEY_AUDIO_BOOST -> isAudioBoostEnabled = settings.getBoolean(KEY_AUDIO_BOOST, true)
+            ENABLE_BRIGHTNESS_GESTURE, ENABLE_NIGHT_DIMMING -> {
+                touchDelegate.touchControls = generateTouchFlags()
+                if (!isNightDimmingEnabled) setNightDimming(0f)
+            }
+            ENABLE_VOLUME_GESTURE, ENABLE_DOUBLE_TAP_SEEK, ENABLE_DOUBLE_TAP_PLAY, ENABLE_SWIPE_SEEK, ENABLE_SCALE_GESTURE, ENABLE_FASTPLAY -> touchDelegate.touchControls = generateTouchFlags()
+            SCREENSHOT_MODE -> {
+                touchDelegate.touchControls = generateTouchFlags()
+                overlayDelegate.updateScreenshotButton()
+            }
+            ENABLE_SEEK_BUTTONS -> overlayDelegate.seekButtons = settings.getBoolean(ENABLE_SEEK_BUTTONS, false)
         }
-        ENABLE_SEEK_BUTTONS -> overlayDelegate.seekButtons = settings.getBoolean(ENABLE_SEEK_BUTTONS, false)
-        else -> {}
     }
 
     companion object {
 
         private const val TAG = "VLC/VideoPlayerActivity"
+        private const val MIN_SCREEN_BRIGHTNESS = 0.01f
+        private const val MAX_NIGHT_DIMMING_ALPHA = 0.90f
 
         private val ACTION_RESULT = "player.result".buildPkgString()
         private const val EXTRA_POSITION = "extra_position"

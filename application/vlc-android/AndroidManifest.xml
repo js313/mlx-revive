@@ -76,7 +76,7 @@
             android:resource="@xml/automotive_app_desc"/>
         <meta-data
             android:name="androidx.car.app.TintableAttributionIcon"
-            android:resource="@drawable/ic_auto_notif_audio"/>
+            android:resource="@drawable/mx_player_pro_notification_audio"/>
         <meta-data
             android:name="com.google.android.gms.car.notification.SmallIcon"
             android:resource="@drawable/icon"/>
@@ -933,7 +933,7 @@
                 <data android:pathPattern=".*\\..*\\..*\\.xspf" />
                 <data android:pathPattern=".*\\..*\\..*\\.XSPF" />
             </intent-filter>
-            <intent-filter android:label="Play with VLC">
+            <intent-filter android:label="@string/play_with_app">
                 <action android:name="android.intent.action.SEND"/>
 
                 <category android:name="android.intent.category.DEFAULT"/>
