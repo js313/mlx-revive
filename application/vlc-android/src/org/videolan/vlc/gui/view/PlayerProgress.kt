@@ -28,8 +28,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.RectF
-import android.graphics.Region
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
@@ -38,26 +36,22 @@ import org.videolan.tools.dp
 import org.videolan.vlc.R
 
 class PlayerProgress : View {
-    var isDouble: Boolean = false
+    enum class Range { STANDARD, BOOSTED_VOLUME, NIGHT_BRIGHTNESS }
+
+    var range = Range.STANDARD
     private var value: Int = 50
-    private val progressPercent: Float
-        get() = if (isDouble) value.toFloat() / 200 else value.toFloat() / 100
 
     private val progressColor = ContextCompat.getColor(context, R.color.white)
     private val boostColor = ContextCompat.getColor(context, R.color.orange700)
+    private val nightColor = ContextCompat.getColor(context, R.color.player_brightness_night)
     private val shadowColor = ContextCompat.getColor(context, R.color.blacktransparent)
     private val backgroundColor = ContextCompat.getColor(context, R.color.white_transparent_50)
 
     private val paintProgress = Paint()
     private val paintBackground = Paint()
-    private val rectProgress = RectF(0F, 0F, 0F, 0F)
-    var path = Path()
+    private val track = Path()
     private val progressWidth = 8.dp
     private val yOffset = 4.dp
-    private val clip = Region()
-    private val firstClippingRegion = Region()
-    private val secondClippingRegion = Region()
-    private val clippingPath = Path()
 
     constructor(context: Context) : super(context) {
         initialize()
@@ -84,60 +78,29 @@ class PlayerProgress : View {
         val bottom = height - yOffset.toFloat()
         val radius = (right - left) / 2
 
-        //draw background
-        roundedRectanglePath(left, top, right, bottom, radius, radius)
-        paintBackground.setShadowLayer(6F,0F,0F, shadowColor)
-        canvas.drawPath(path, paintBackground)
+        track.rewind()
+        track.addRoundRect(left, top, right, bottom, radius, radius, Path.Direction.CW)
+        paintBackground.setShadowLayer(6f, 0f, 0f, shadowColor)
+        canvas.drawPath(track, paintBackground)
         paintBackground.clearShadowLayer()
-        paintBackground.color = 0x00000000
-        canvas.drawPath(path, paintBackground)
-        paintBackground.color = backgroundColor
-        canvas.drawPath(path, paintBackground)
+        canvas.drawPath(track, paintBackground)
 
-        //draw progress
-        val clipTop = yOffset + (bottom - top) * (1 - progressPercent)
-        rectProgress.set(left, clipTop, right, bottom)
+        val midpoint = (top + bottom) / 2f
+        val zero = if (range == Range.NIGHT_BRIGHTNESS) midpoint else bottom
+        val hundred = if (range == Range.BOOSTED_VOLUME) midpoint else top
+        val level = (zero - (zero - hundred) * (value / 100f)).coerceIn(top, bottom)
 
-        canvas.withClip(rectProgress) {
-            clipRect(rectProgress)
+        if (value < 0) {
+            drawSection(canvas, left, right, zero, level, nightColor)
+        } else {
+            val normalLevel = if (range == Range.BOOSTED_VOLUME) maxOf(level, midpoint) else level
+            drawSection(canvas, left, right, normalLevel, zero, progressColor)
+            if (level < normalLevel) drawSection(canvas, left, right, level, normalLevel, boostColor)
         }
-
-        clip.set(left.toInt(), clipTop.toInt(), right.toInt(), bottom.toInt())
-
-        firstClippingRegion.setPath(path, clip)
-        clippingPath.moveTo(rectProgress.left, rectProgress.top)
-        clippingPath.lineTo(rectProgress.right, rectProgress.top)
-        clippingPath.lineTo(rectProgress.right, rectProgress.bottom)
-        clippingPath.lineTo(rectProgress.left, rectProgress.bottom)
-        clippingPath.close()
-
-
-        secondClippingRegion.setPath(clippingPath, clip)
-        firstClippingRegion.op(secondClippingRegion, Region.Op.INTERSECT)
-
-        paintProgress.color = progressColor
-        canvas.drawPath(firstClippingRegion.boundaryPath, paintProgress)
-
-        //draw boost
-        if (isDouble && progressPercent > 0.5) {
-            val clipBottom = yOffset + (bottom - top) * (0.5F)
-            rectProgress.set(left, clipTop, right, clipBottom)
-
-            clip.set(left.toInt(), clipTop.toInt(), right.toInt(), clipBottom.toInt())
-
-            firstClippingRegion.setPath(path, clip)
-            clippingPath.moveTo(rectProgress.left, rectProgress.top)
-            clippingPath.lineTo(rectProgress.right, rectProgress.top)
-            clippingPath.lineTo(rectProgress.right, rectProgress.bottom)
-            clippingPath.lineTo(rectProgress.left, rectProgress.bottom)
-            clippingPath.close()
-
-
-            secondClippingRegion.setPath(clippingPath, clip)
-            firstClippingRegion.op(secondClippingRegion, Region.Op.INTERSECT)
-
-            paintProgress.color = boostColor
-            canvas.drawPath(firstClippingRegion.boundaryPath, paintProgress)
+        if (range == Range.NIGHT_BRIGHTNESS) {
+            paintProgress.color = progressColor
+            val halfMarkerHeight = 1.dp / 2f
+            canvas.drawRect(left, midpoint - halfMarkerHeight, right, midpoint + halfMarkerHeight, paintProgress)
         }
 
         super.onDraw(canvas)
@@ -148,20 +111,10 @@ class PlayerProgress : View {
         invalidate()
     }
 
-    private fun roundedRectanglePath(left: Float, top: Float, right: Float, bottom: Float, rx: Float, ry: Float) {
-        val width = right - left
-        val height = bottom - top
-        val widthWithoutCorners = width - 2 * rx
-        val heightWithoutCorners = height - 2 * ry
-        path.moveTo(right, top + ry)
-        path.rQuadTo(0f, -ry, -rx, -ry)
-        path.rLineTo(-widthWithoutCorners, 0f)
-        path.rQuadTo(-rx, 0f, -rx, ry)
-        path.rLineTo(0f, heightWithoutCorners)
-        path.rQuadTo(0f, ry, rx, ry)
-        path.rLineTo(widthWithoutCorners, 0f)
-        path.rQuadTo(rx, 0f, rx, -ry)
-        path.rLineTo(0f, -heightWithoutCorners)
-        path.close()
+    private fun drawSection(canvas: Canvas, left: Float, right: Float, top: Float, bottom: Float, color: Int) {
+        paintProgress.color = color
+        canvas.withClip(left, top, right, bottom) {
+            drawPath(track, paintProgress)
+        }
     }
 }

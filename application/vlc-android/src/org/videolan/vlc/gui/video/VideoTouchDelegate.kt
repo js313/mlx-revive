@@ -123,8 +123,14 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
         ScaleGestureDetector(player, mScaleListener).apply { ScaleGestureDetectorCompat.setQuickScaleEnabled(this, false) }
     }
 
+    private var audioBoostPrimed = false
+    private var canBoostOnThisSwipe = false
+    private var showedBoostHintOnThisSwipe = false
+
     // Brightness
     private var isFirstBrightnessGesture = true
+    private var nightDimmingPrimed = false
+    private var canDimOnThisSwipe = false
 
     fun onTouchEvent(event: MotionEvent): Boolean {// Mouse events for the core
         // Seek
@@ -184,6 +190,10 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
                         initInAllowedBounds = isInAllowedBounds(initTouchX, initTouchY)
                         touchY = initTouchY
                         player.initAudioVolume()
+                        val audioMax = player.audioMax.toFloat()
+                        canBoostOnThisSwipe = player.volume > audioMax ||
+                                (player.volume == audioMax && audioBoostPrimed)
+                        showedBoostHintOnThisSwipe = false
                         if (touchAction == TOUCH_FASTPLAY) {
                             player.overlayDelegate.hideOverlay(false)
                             player.service?.setRate(savedRate, false)
@@ -432,23 +442,23 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
         if (touchAction != TOUCH_NONE && touchAction != TOUCH_VOLUME) return
         val audioMax = player.audioMax
         val delta = -(y_changed / screenConfig.yRange * audioMax * 1.25f)
-        player.volume += delta
-        val vol = player.volume.toInt().coerceIn(0, audioMax * if (player.isAudioBoostEnabled) 2 else 1)
-        if (delta < 0) player.originalVol = vol.toFloat()
-        if (delta != 0f) {
-            if (vol > audioMax) {
-                if (player.isAudioBoostEnabled) {
-                    if (player.originalVol < audioMax) {
-                        player.displayWarningToast()
-                        player.setAudioVolume(audioMax)
-                    } else {
-                        player.setAudioVolume(vol)
-                    }
-                    touchAction = TOUCH_VOLUME
-                }
-            } else {
-                player.setAudioVolume(vol)
-                touchAction = TOUCH_VOLUME
+        if (delta == 0f) return
+
+        val boostEnabled = player.isAudioBoostEnabled
+        val swipeMax = if (boostEnabled && canBoostOnThisSwipe) audioMax * 2f else audioMax.toFloat()
+        player.volume = (player.volume + delta).coerceIn(0f, swipeMax)
+        val volume = player.volume.toInt()
+        player.setAudioVolume(volume)
+        touchAction = TOUCH_VOLUME
+
+        if (volume < audioMax) canBoostOnThisSwipe = false
+        if (!boostEnabled || volume != audioMax) {
+            audioBoostPrimed = false
+        } else if (delta > 0f && !canBoostOnThisSwipe) {
+            audioBoostPrimed = true
+            if (!showedBoostHintOnThisSwipe) {
+                showedBoostHintOnThisSwipe = true
+                player.displayWarningToast(R.string.audio_boost_warning)
             }
         }
     }
@@ -478,12 +488,21 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
         if (!initInAllowedBounds) return
         if (touchAction != TOUCH_NONE && touchAction != TOUCH_BRIGHTNESS) return
         if (isFirstBrightnessGesture) initBrightnessTouch()
+        if (touchAction == TOUCH_NONE) {
+            // Reaching the floor can arm only the next swipe.
+            canDimOnThisSwipe = nightDimmingPrimed && player.isAtBrightnessFloor
+        }
         touchAction = TOUCH_BRIGHTNESS
 
-        // Set delta : 2f is arbitrary for now, it possibly will change in the future
         val delta = -ychanged / screenConfig.yRange * 1.25f
 
-        player.changeBrightness(delta)
+        player.changeBrightness(delta, allowNightDimming = canDimOnThisSwipe)
+        if (!player.isNightDimmingEnabled || !player.isAtBrightnessFloor) {
+            nightDimmingPrimed = false
+        } else if (delta < 0f && !nightDimmingPrimed && !canDimOnThisSwipe) {
+            nightDimmingPrimed = true
+            player.displayWarningToast(R.string.night_dimming_hint)
+        }
     }
 
     private val mScaleListener = object : ScaleGestureDetector.SimpleOnScaleGestureListener() {

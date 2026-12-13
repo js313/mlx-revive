@@ -371,8 +371,11 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
         playerBrightnessProgress = player.findViewById(R.id.playerBrightnessProgress)
         playerOverlayBrightness.setVisible()
         brightnessValueText.text = "$brightness%"
+        playerOverlayBrightness.findViewById<TextView>(R.id.title_text)
+            .setText(if (brightness < 0) R.string.night_dimming_title else R.string.brightness)
+        playerBrightnessProgress.range =
+            if (player.isNightDimmingEnabled) PlayerProgress.Range.NIGHT_BRIGHTNESS else PlayerProgress.Range.STANDARD
         playerBrightnessProgress.setValue(brightness)
-        playerOverlayBrightness.setVisible()
         player.handler.removeMessages(VideoPlayerActivity.FADE_OUT_BRIGHTNESS_INFO)
         player.handler.sendEmptyMessageDelayed(VideoPlayerActivity.FADE_OUT_BRIGHTNESS_INFO, 1000L)
         dimStatusBar(true)
@@ -389,7 +392,8 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
         volumeValueText = player.findViewById(R.id.volume_value_text)
         playerVolumeProgress = player.findViewById(R.id.playerVolumeProgress)
         volumeValueText.text = "$volume%"
-        playerVolumeProgress.isDouble = player.isAudioBoostEnabled
+        playerVolumeProgress.range =
+            if (player.isAudioBoostEnabled) PlayerProgress.Range.BOOSTED_VOLUME else PlayerProgress.Range.STANDARD
         playerVolumeProgress.setValue(volume)
         playerOverlayVolume.setVisible()
         player.handler.removeMessages(VideoPlayerActivity.FADE_OUT_VOLUME_INFO)

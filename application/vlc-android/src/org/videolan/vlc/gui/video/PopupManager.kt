@@ -279,7 +279,7 @@ class PopupManager(private val service: PlaybackService) : PlaybackService.Callb
     private fun showNotification() {
         val piStop = service.getPendingIntent(Intent(ACTION_REMOTE_STOP))
         val builder = NotificationCompat.Builder(service, MISC_CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_notif_video)
+                .setSmallIcon(R.drawable.mx_player_pro_notification_video)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setContentTitle(service.title)
                 .setContentText(service.getString(R.string.popup_playback))

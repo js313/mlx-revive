@@ -184,9 +184,9 @@ private fun WelcomePage(onNext: () -> Unit) {
             verticalArrangement = Arrangement.Center
         ) {
             Image(
-                painter = painterResource(id = vlcR.drawable.ic_launcher_foreground),
+                painter = painterResource(id = vlcR.drawable.mx_player_pro_logo),
                 contentDescription = null,
-                modifier = Modifier.size(200.dp)
+                modifier = Modifier.size(120.dp)
             )
             Spacer(modifier = Modifier.height(24.dp))
             Text(

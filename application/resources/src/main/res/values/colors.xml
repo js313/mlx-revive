@@ -97,6 +97,7 @@
     <color name="white_transparent_20">#33ffffff</color>
     <color name="white_transparent_30">#4dffffff</color>
     <color name="white_transparent_50">#80ffffff</color>
+    <color name="player_brightness_night">#263C68</color>
     <color name="white_transparent_60">#99ffffff</color>
     <color name="white_transparent_75">#bfffffff</color>
     <color name="white_transparent_80">#ccffffff</color>

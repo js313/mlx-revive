@@ -74,7 +74,11 @@ fun Route.publicCommonRouting(appContext: Context) {
     get("/index.html") {
         try {
             val html = FileUtils.getStringFromFile("${getServerFiles(appContext)}index.html")
-            call.respondText(html, ContentType.Text.Html)
+            val title = "${appContext.getString(R.string.remote_access)} - ${appContext.getString(R.string.app_name)}"
+            call.respondText(
+                html.replace(Regex("<title>[^<]*</title>", RegexOption.IGNORE_CASE)) { "<title>$title</title>" },
+                ContentType.Text.Html
+            )
         } catch (e: Exception) {
             call.respondText("Failed to load index.html")
         }

@@ -673,7 +673,7 @@ object UiTools {
 
             val size = min(48.dp, iconBitmap?.height ?: 0)
             val iconCompat = IconCompat.createWithAdaptiveBitmap(iconBitmap.centerCrop(size, size)
-                    ?: vectorToBitmap(context, R.drawable.ic_icon, 48.dp, 48.dp))
+                    ?: vectorToBitmap(context, R.drawable.mx_player_pro_logo, 48.dp, 48.dp))
             val actionType = when (mediaLibraryItem) {
                 is Album -> "album"
                 is Artist -> "artist"
@@ -1126,7 +1126,7 @@ fun getTvIconRes(mediaLibraryItem: MediaLibraryItem) = when (mediaLibraryItem.it
             HEADER_PLAYLISTS -> R.drawable.ic_playlist_big
             HEADER_ADD_STREAM -> R.drawable.ic_stream_add
             ID_SETTINGS -> R.drawable.ic_settings_big
-            ID_ABOUT_TV -> R.drawable.ic_default_cone
+            ID_ABOUT_TV -> R.drawable.mx_player_pro_logo
             ID_REMOTE_ACCESS -> R.drawable.ic_remote_access_big
             ID_SPONSOR -> R.drawable.ic_donate_big
             CATEGORY_ARTISTS -> R.drawable.ic_artist_big
