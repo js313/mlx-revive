@@ -1,4 +1,6 @@
-# Deploy artifacts
+# Upstream VideoLAN Maven publishing
+
+These instructions describe how [VLC for Android](https://code.videolan.org/videolan/vlc-android) publishes LibVLC and MediaLibrary. MLX Revive's debug build consumes the published libraries from Maven Central; building or publishing those libraries is unnecessary for app development. See the [project README](../../README.md#build-and-debug-on-macos).
 
 ## Prerequisites
 

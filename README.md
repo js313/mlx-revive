@@ -1,150 +1,41 @@
-# VLC for Android
+# MLX Revive
 
-This is the official **Android** port of [VLC](https://videolan.org/vlc/).
+MLX Revive is a personal Android video player project by [Jeenit (@js313)](https://github.com/js313). It aims to recreate the look and feel of **MX Player Pro**: a video browser, uncluttered playback controls, and gestures for seeking, volume, and brightness.
 
-VLC on Android plays all the same files as the classical version of VLC, and features a media database
-for Audio and Video files and stream.
+The app is based on [VLC for Android](https://code.videolan.org/videolan/vlc-android) and uses LibVLC for playback and VLC's MediaLibrary for indexing. The MX Player Pro-style interface is a work in progress. Decoder selection follows LibVLC's capabilities, so MX Player Pro's HW/HW+/SW modes aren't part of the project. MLX Revive is unaffiliated with MX Player or VideoLAN.
 
-- [Project Structure](#project-structure)
-- [LibVLC](#libvlc)
-- [License](#license)
-- [Build](#build)
-  - [Build Application](#build-application)
-  - [Build LibVLC](#build-libvlc)
-- [Contribute](#contribute)
-  - [Pull requests](#pull-requests)
-  - [Translations](#translations)
-- [Issues and feature requests](#issues-and-feature-requests)
-- [Support](#support)
+## Build and debug on macOS
 
-## Project Structure
+1. Install [Android Studio](https://developer.android.com/studio) for Apple Silicon. In **SDK Manager**, install **Android 16 (API 36)**, **Build-Tools 36.0.0**, and **Platform-Tools**.
+2. Download and unpack [Gradle 9.6.0](https://services.gradle.org/distributions/gradle-9.6.0-bin.zip) in the repository root. The commands below assume it was unpacked as `gradle-9.6.0/`.
+3. From the repository root, check out the pinned LibVLC JNI module and download the prebuilt Remote Access assets:
 
-Here are the current folders of vlc-android project:
+   ```bash
+   git clone --single-branch --branch libvlcjni-3.x \
+     https://code.videolan.org/videolan/libvlcjni.git libvlcjni
+   git -C libvlcjni checkout --detach 0c32e70aff29b01a67f5c734f9f7fd72070bbe7b
+   ./buildsystem/compile-remoteaccess.sh --download
+   ```
 
-- extension-api : Application extensions SDK (not released yet)
-- application : Android application source code, organized by modules.
-- buildsystem : Build scripts, CI and maven publication configuration
-- libvlc : LibVLC gradle module, VLC source code will be cloned in `vlc/` at root level.
-- medialibrary : Medialibrary gradle module
+4. Build the debug APK using the JDK bundled with Android Studio:
 
-## LibVLC
+   ```bash
+   export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+   export ANDROID_HOME="$HOME/Library/Android/sdk"
+   ./gradle-9.6.0/bin/gradle :application:app:assembleDebug
+   ```
 
-LibVLC is the Android library embedding VLC engine, which provides a lot of multimedia features, like:
+The APK is written to `application/app/build/outputs/apk/debug/`. To debug in Android Studio, open the repository root, select the local `gradle-9.6.0` distribution and bundled JDK in **Settings → Build, Execution, Deployment → Build Tools → Gradle**, then sync. Run the `debug` variant of `application:app` on an ARM64 emulator or a physical Android phone. The debug package is `org.videolan.vlc.debug`.
 
-- Play every media file formats, every codec and every streaming protocols
-- Hardware and efficient decoding on every platform, up to 8K
-- Network browsing for distant filesystems (SMB, FTP, SFTP, NFS...) and servers (UPnP, DLNA)
-- Playback of Audio CD, DVD and Bluray with menu navigation
-- Support for HDR, including tonemapping for SDR streams
-- Audio passthrough with SPDIF and HDMI, including for Audio HD codecs, like DD+, TrueHD or DTS-HD
-- Support for video and audio filters
-- Support for 360 video and 3D audio playback, including Ambisonics
-- Ability to cast and stream to distant renderers, like Chromecast and UPnP renderers.
+## Source and issues
 
-And more.
+- [`application/app/`](application/app/) packages the Android app.
+- [`application/vlc-android/`](application/vlc-android/) contains the phone UI, player controls, and gesture handling.
+- [`NEWS`](NEWS) is the upstream VLC for Android changelog.
+- Report MLX Revive issues on [GitHub](https://github.com/js313/mlx-revive/issues). For the official VLC Android app, use [VideoLAN's project and issue tracker](https://code.videolan.org/videolan/vlc-android).
 
-![LibVLC stack](https://images.videolan.org/images/libvlc_stack.png)
+## Upstream and license
 
-You can use our LibVLC module to power your own Android media player.
-Download the `.aar` directly from [Maven](https://search.maven.org/artifact/org.videolan.android/libvlc-all) or build from source.
+The starting snapshot is from [VLC for Android at `05e137a96`](https://code.videolan.org/videolan/vlc-android/-/commit/05e137a9666e490a2dc6bca53bfdb6b805217053). VLC's original development history and contributors are credited in the upstream repository. Copyright and license notices for the inherited code remain in the source.
 
-Have a look at our [sample codes](https://code.videolan.org/videolan/libvlc-android-samples).
-
-## License
-
-VLC for Android is licensed under [GPLv2 (or later)](COPYING). Android libraries make this, de facto, a GPLv3 application.
-
-VLC engine *(LibVLC)* for Android is licensed under [LGPLv2](libvlc/COPYING.LIB).
-
-## Build
-
-Native libraries are published on bintray. So you can:
-
-- Build the application and get libraries via gradle dependencies (JVM build only)
-- Build the whole app (LibVLC + Medialibrary + Application)
-- Build LibVLC only, and get an .aar package
-
-### Build Application
-
-VLC-Android build relies on gradle build modes :
-
-- `Release` & `Debug` will get LibVLC and Medialibrary from Bintray, and build application source code only.
-- `SignedRelease` also, but it will allow you to sign application apk with a local keystore.
-- `Dev` will build build LibVLC, Medialibrary, and then build the application with these binaries. (via build scripts only)
-
-### Build LibVLC
-
-You will need a recent Linux distribution to build VLC.
-It should work with Windows 10, and macOS, but there is no official support for this.
-
-#### Setup
-
-Check our [AndroidCompile wiki page](https://wiki.videolan.org/AndroidCompile/), especially for build dependencies.
-
-Here are the essential points:
-
-On Debian/Ubuntu, install the required dependencies:
-```bash
-sudo apt install automake ant autopoint cmake build-essential libtool-bin \
-    patch pkg-config protobuf-compiler ragel subversion unzip git \
-    openjdk-8-jre openjdk-8-jdk flex python wget
-```
-
-Setup the build environment:
-Set `$ANDROID_SDK` to point to your Android SDK directory
-`export ANDROID_SDK=/path/to/android-sdk`
-
-Set `$ANDROID_NDK` to point to your Android NDK directory
-`export ANDROID_NDK=/path/to/android-ndk`
-
-Then, you are ready to build!
-
-#### Build
-
-`buildsystem/compile.sh -l -a <ABI>`
-
-ABI can be `arm`, `arm64`, `x86`, `x86_64` or `all` for a multi-abis build
-
-You can do a library release build with `-r` argument
-
-#### Medialibrary
-
-Build Medialibrary with `-ml` instead of `-l`
-
-## Contribute
-
-VLC is a libre and open source project, we welcome all contributions.
-
-Just respect our [Code of Conduct](https://wiki.videolan.org/CoC/), and if you want do contribute to the UI or add a new feature, please open an issue first so there can be a discussion about it.
-
-
-### Pull requests
-
-Pull requests must be proposed on our [gitlab server](https://code.videolan.org/videolan/vlc-android/).
-
-So you must create an account, fork vlc-android project, and propose your merge requests from it.
-
-**Except for translations**, see the section below.
-
-### Translations
-
-You can help improving translations too by joining the [transifex vlc project](https://app.transifex.com/yaron/vlc-trans/dashboard/)
-
-Translations merge requests are then generated from transifex work.
-
-## Issues and feature requests
-
-VLC for Android bugtracker is hosted on [VideoLAN gitlab](https://code.videolan.org/videolan/vlc-android/issues)  
-Please look for existing issues and provide as much useful details as you can (e.g. vlc app version, device and Android version).
-
-A template is provided, please use it!
-
-Issues without relevant information will be ignored, we cannot help in this case.
-
-## Support
-
-- For usage support, use the in-app feedback option in the `About` screen
-- Android mailing list: android@videolan.org
-- bugtracker: https://code.videolan.org/videolan/vlc-android/issues
-- IRC: *#videolan* channel on [libera](https://libera.chat/)
-- VideoLAN forum: https://forum.videolan.org/viewforum.php?f=35
+The app inherits VLC for Android's GPLv2-or-later license; its Android dependencies make the combined app GPLv3, as documented upstream. See [`COPYING`](COPYING) and the license notices for the bundled libraries.

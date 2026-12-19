@@ -1,4 +1,6 @@
-# Automating screenshots
+# Upstream VLC for Android automation
+
+These are the inherited [VLC for Android](https://code.videolan.org/videolan/vlc-android) screenshot and publishing instructions. The publishing lanes target VideoLAN infrastructure. For MLX Revive's local build and debug setup, see the [project README](../../README.md#build-and-debug-on-macos).
 
 ## Installation
 
