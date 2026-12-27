@@ -74,6 +74,7 @@ interface PlaylistOrchestrator : CoroutineScope, MediaWrapperList.EventListener 
     fun shuffle()
     suspend fun determinePrevAndNextIndices(expand: Boolean = false)
     fun refreshTrackMeta(mw: MediaWrapper)
+    fun videoPlaybackRate(media: MediaWrapper): Float?
     fun restoreSpeed(media: MediaWrapper)
     suspend fun savePlaycount(mw: MediaWrapper)
 }

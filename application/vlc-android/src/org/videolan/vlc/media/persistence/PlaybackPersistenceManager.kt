@@ -32,13 +32,10 @@ import org.videolan.tools.KEY_CURRENT_MEDIA_IS_AUDIO
 import org.videolan.tools.KEY_CURRENT_MEDIA_RESUME
 import org.videolan.tools.KEY_INCOGNITO
 import org.videolan.tools.KEY_INCOGNITO_PLAYBACK_SPEED_AUDIO_GLOBAL_VALUE
-import org.videolan.tools.KEY_INCOGNITO_PLAYBACK_SPEED_VIDEO_GLOBAL_VALUE
 import org.videolan.tools.KEY_MEDIA_LAST_PLAYLIST
 import org.videolan.tools.KEY_MEDIA_LAST_PLAYLIST_RESUME
 import org.videolan.tools.KEY_PLAYBACK_SPEED_AUDIO_GLOBAL
 import org.videolan.tools.KEY_PLAYBACK_SPEED_AUDIO_GLOBAL_VALUE
-import org.videolan.tools.KEY_PLAYBACK_SPEED_VIDEO_GLOBAL
-import org.videolan.tools.KEY_PLAYBACK_SPEED_VIDEO_GLOBAL_VALUE
 import org.videolan.tools.KEY_SAVE_INDIVIDUAL_AUDIO_DELAY
 import org.videolan.tools.KEY_VIDEO_APP_SWITCH
 import org.videolan.tools.MEDIA_SHUFFLING
@@ -50,7 +47,6 @@ import org.videolan.tools.POSITION_IN_SONG
 import org.videolan.tools.Settings
 import org.videolan.tools.VIDEO_PAUSED
 import org.videolan.tools.VIDEO_RESUME_PLAYBACK
-import org.videolan.tools.VIDEO_SPEED
 import org.videolan.tools.putSingle
 import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.R
@@ -79,7 +75,6 @@ class PlaybackPersistenceManager(
     fun loadLastPlaylist(
         type: Int,
         scope: CoroutineScope,
-        player: PlayerController,
         onShufflingChanged: (Boolean) -> Unit,
         onSavedTimeChanged: (Long) -> Unit,
         loadFn: suspend (List<MediaWrapper>, Int, Boolean, Boolean) -> Unit
@@ -123,10 +118,6 @@ class PlaybackPersistenceManager(
             if (audio && position < playList.size) playList[position].addFlags(MediaWrapper.MEDIA_FORCE_AUDIO)
             loadFn(playList, position, true, true)
             loadingLastPlaylist = false
-            if (!audio) {
-                val rate = settings.getFloat(VIDEO_SPEED, player.getRate())
-                if (rate != 1.0f) player.setRate(rate, false)
-            }
         }
         return true
     }
@@ -294,7 +285,6 @@ class PlaybackPersistenceManager(
         shuffling: Boolean,
         currentIndex: Int,
         currentTime: Long,
-        rate: Float,
         firstMedia: MediaWrapper?,
         reset: Boolean = false,
         video: Boolean = false
@@ -306,9 +296,6 @@ class PlaybackPersistenceManager(
             putBoolean(if (audio) AUDIO_SHUFFLING else MEDIA_SHUFFLING, shuffling)
             putInt(if (audio) POSITION_IN_AUDIO_LIST else POSITION_IN_MEDIA_LIST, if (reset) 0 else currentIndex)
             putLong(if (audio) POSITION_IN_SONG else POSITION_IN_MEDIA, if (reset) 0L else currentTime)
-            if (!audio) {
-                putFloat(VIDEO_SPEED, rate)
-            }
             if (reset && firstMedia != null) {
                 if (audio && settings.getBoolean(AUDIO_RESUME_PLAYBACK, true)) {
                     putString(KEY_CURRENT_AUDIO, firstMedia.location)
@@ -317,21 +304,12 @@ class PlaybackPersistenceManager(
         }
     }
 
-    fun restoreSpeed(media: MediaWrapper, isVideoPlaying: Boolean): Float {
+    fun restoreAudioSpeed(media: MediaWrapper): Float {
         val incognitoMode = settings.getBoolean(KEY_INCOGNITO, false)
-        val playbackSpeedModeAll = settings.getBoolean(
-            if (isVideoPlaying) KEY_PLAYBACK_SPEED_VIDEO_GLOBAL else KEY_PLAYBACK_SPEED_AUDIO_GLOBAL,
-            false
-        )
+        val playbackSpeedModeAll = settings.getBoolean(KEY_PLAYBACK_SPEED_AUDIO_GLOBAL, false)
         return when {
-            incognitoMode && playbackSpeedModeAll -> settings.getFloat(
-                if (isVideoPlaying) KEY_INCOGNITO_PLAYBACK_SPEED_VIDEO_GLOBAL_VALUE else KEY_INCOGNITO_PLAYBACK_SPEED_AUDIO_GLOBAL_VALUE,
-                1.0f
-            )
-            playbackSpeedModeAll -> settings.getFloat(
-                if (isVideoPlaying) KEY_PLAYBACK_SPEED_VIDEO_GLOBAL_VALUE else KEY_PLAYBACK_SPEED_AUDIO_GLOBAL_VALUE,
-                1.0f
-            )
+            incognitoMode && playbackSpeedModeAll -> settings.getFloat(KEY_INCOGNITO_PLAYBACK_SPEED_AUDIO_GLOBAL_VALUE, 1F)
+            playbackSpeedModeAll -> settings.getFloat(KEY_PLAYBACK_SPEED_AUDIO_GLOBAL_VALUE, 1F)
             incognitoMode -> 1F
             else -> try {
                 media.getMetaString(MediaWrapper.META_SPEED).toFloat()

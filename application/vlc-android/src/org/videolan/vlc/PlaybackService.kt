@@ -914,6 +914,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
     }
 
     override fun onTaskRemoved(rootIntent: Intent) {
+        playlistManager.resetSessionVideoRate()
         if (settings.getBoolean(KEY_AUDIO_TASK_REMOVED, false)) stop()
     }
 
@@ -1798,7 +1799,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
 
     @MainThread
     fun setRate(rate: Float, save: Boolean) {
-        playlistManager.player.setRate(rate, save)
+        playlistManager.setRate(rate, save)
         lifecycleScope.launch(Dispatchers.Main) {
             executeUpdate(true)
         }

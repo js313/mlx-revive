@@ -25,5 +25,5 @@
 
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_enabled="false" android:color="@color/grey600" />
-    <item android:color="@color/black" />
+    <item android:color="@color/list_ink" />
 </selector>

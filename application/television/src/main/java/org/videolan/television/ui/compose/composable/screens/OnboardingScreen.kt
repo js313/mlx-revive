@@ -70,7 +70,7 @@ import org.videolan.resources.util.canReadStorage
 import org.videolan.television.ui.compose.composable.components.VLCButton
 import org.videolan.television.ui.compose.theme.BackgroundColorDark
 import org.videolan.television.ui.compose.theme.VlcTVTheme
-import org.videolan.television.ui.compose.theme.Orange500
+import org.videolan.television.ui.compose.theme.Accent500
 import org.videolan.television.ui.compose.utils.VlcPreview
 import org.videolan.tools.isCallable
 import org.videolan.vlc.R as vlcR
@@ -297,7 +297,7 @@ private fun PermissionSelectionView(
             Text(
                 text = stringResource(id = description),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Orange500,
+                color = Accent500,
                 textAlign = TextAlign.Center,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
@@ -318,7 +318,7 @@ private fun PermissionOption(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(if (isFocused || isSelected) 1.1f else 0.8f, label = "scale")
-    val tint by animateColorAsState(if (isFocused || isSelected) Orange500 else Color.White, label = "tint")
+    val tint by animateColorAsState(if (isFocused || isSelected) Accent500 else Color.White, label = "tint")
 
     Box(
         modifier = modifier
@@ -335,7 +335,7 @@ private fun PermissionOption(
             .padding(16.dp)
             .then(
                 if (isFocused || isSelected) {
-                    Modifier.border(2.dp, Orange500, RoundedCornerShape(8.dp))
+                    Modifier.border(2.dp, Accent500, RoundedCornerShape(8.dp))
                 } else Modifier
             ),
         contentAlignment = Alignment.Center

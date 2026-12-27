@@ -314,6 +314,7 @@
     <string name="aspect_ratio_description">Tap to change the video aspect ratio</string>
     <string name="advanced_options">Advanced options</string>
     <string name="advanced_options_description">Such as the playback speed, repeat mode, …</string>
+    <string name="video_advanced_options_description">Such as audio tracks, subtitles, and repeat mode.</string>
     <string name="tips_swipe">Swipe up or down</string>
     <string name="tips_swipe_horizontal">Swipe left or right</string>
     <string name="tips_playlist">Playlist</string>

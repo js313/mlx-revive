@@ -22,7 +22,8 @@
   ~
   -->
 
-<layout xmlns:android="http://schemas.android.com/apk/res/android">
+<layout xmlns:app="http://schemas.android.com/apk/res-auto"
+        xmlns:android="http://schemas.android.com/apk/res/android">
 
     <LinearLayout xmlns:vlc="http://schemas.android.com/apk/res-auto"
             android:layout_width="match_parent"
@@ -82,7 +83,7 @@
                             <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:fontFamily="sans-serif-medium"
+                                    app:fontFamily="@font/rubik_medium"
                                     android:text="@string/widget_preview"
                                     android:textColor="?attr/font_default"
                                     android:textSize="18sp" />

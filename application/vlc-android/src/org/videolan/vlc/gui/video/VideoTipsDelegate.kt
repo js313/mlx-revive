@@ -75,7 +75,7 @@ class VideoTipsDelegate(private val player: VideoPlayerActivity) : OnClickListen
     private lateinit var tipsBrightnessProgress: PlayerProgress
     private lateinit var tipsVolumeProgress: PlayerProgress
     private lateinit var overlayTipsLayout: ConstraintLayout
-    private lateinit var tapIndicatorTracks: View
+    private lateinit var tapIndicatorSpeed: View
     private lateinit var tapIndicatorOrientation: View
     private lateinit var tapIndicatorPlay: View
     private lateinit var tapIndicatorRatio: View
@@ -107,7 +107,7 @@ class VideoTipsDelegate(private val player: VideoPlayerActivity) : OnClickListen
         tipsBrightnessProgress = player.findViewById(R.id.tipsBrightnessProgress)
         tipsVolumeProgress = player.findViewById(R.id.tipsVolumeProgress)
         overlayTipsLayout = player.findViewById(R.id.overlayTipsLayout)
-        tapIndicatorTracks = player.findViewById(R.id.tapIndicatorTracks)
+        tapIndicatorSpeed = player.findViewById(R.id.tapIndicatorSpeed)
         tapIndicatorOrientation = player.findViewById(R.id.tapIndicatorOrientation)
         tapIndicatorPlay = player.findViewById(R.id.tapIndicatorPlay)
         tapIndicatorRatio = player.findViewById(R.id.tapIndicatorRatio)
@@ -143,7 +143,7 @@ class VideoTipsDelegate(private val player: VideoPlayerActivity) : OnClickListen
      * @return the list of all the tap indicators
      */
     private fun getTapIndicators() = arrayOf(
-        tapIndicatorTracks,
+        tapIndicatorSpeed,
         tapIndicatorOrientation,
         tapIndicatorPlay,
         tapIndicatorRatio,
@@ -371,8 +371,8 @@ class VideoTipsDelegate(private val player: VideoPlayerActivity) : OnClickListen
             return
         }
         when (v?.id) {
-            R.id.tapIndicatorTracks -> {
-                helpTitle.setText(R.string.tips_audio_sub)
+            R.id.tapIndicatorSpeed -> {
+                helpTitle.setText(R.string.playback_speed)
                 helpDescription.setText(R.string.tap)
                 v.background = ContextCompat.getDrawable(player, R.drawable.tips_tap)
                 currentControl = v.id
@@ -397,7 +397,7 @@ class VideoTipsDelegate(private val player: VideoPlayerActivity) : OnClickListen
             }
             R.id.tapIndicatorAdvanced -> {
                 helpTitle.setText(R.string.advanced_options)
-                helpDescription.setText(R.string.advanced_options_description)
+                helpDescription.setText(R.string.video_advanced_options_description)
                 v.background = ContextCompat.getDrawable(player, R.drawable.tips_tap)
                 currentControl = v.id
             }

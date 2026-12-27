@@ -76,7 +76,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
     }
 
     private var mediaplayerEventListener: MediaPlayerEventListener? = null
-    internal suspend fun startPlayback(media: IMedia, listener: MediaPlayerEventListener, time: Long) {
+    internal suspend fun startPlayback(media: IMedia, listener: MediaPlayerEventListener, time: Long, initialRate: Float? = null) {
         mediaplayerEventListener = listener
         resetPlaybackState(time, media.duration)
         mediaplayer.setEventListener(null)
@@ -90,6 +90,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
                 mediaplayer.setEqualizer(null)
             }
             mediaplayer.setVideoTitleDisplay(MediaPlayer.Position.Disable, 0)
+            initialRate?.let { setRate(it) }
             mediaplayer.play()
         }
     }
@@ -245,7 +246,7 @@ class PlayerController(val context: Context) : IVLCVout.Callback, MediaPlayer.Ev
 
     fun getLength() = progress.value?.length ?: 0L
 
-    fun setRate(rate: Float, save: Boolean) {
+    fun setRate(rate: Float) {
         if (mediaplayer.isReleased) return
         mediaplayer.rate = rate
         speed.postValue(rate)

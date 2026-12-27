@@ -42,7 +42,7 @@ class PlayerProgress : View {
     private var value: Int = 50
 
     private val progressColor = ContextCompat.getColor(context, R.color.white)
-    private val boostColor = ContextCompat.getColor(context, R.color.orange700)
+    private val boostColor = ContextCompat.getColor(context, R.color.accent700)
     private val nightColor = ContextCompat.getColor(context, R.color.player_brightness_night)
     private val shadowColor = ContextCompat.getColor(context, R.color.blacktransparent)
     private val backgroundColor = ContextCompat.getColor(context, R.color.white_transparent_50)

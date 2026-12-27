@@ -45,8 +45,6 @@ import org.videolan.tools.KEY_CURRENT_SETTINGS_VERSION
 import org.videolan.tools.KEY_CURRENT_SETTINGS_VERSION_AFTER_LIBVLC_INSTANTIATION
 import org.videolan.tools.KEY_PLAYBACK_SPEED_AUDIO_GLOBAL
 import org.videolan.tools.KEY_PLAYBACK_SPEED_AUDIO_GLOBAL_VALUE
-import org.videolan.tools.KEY_PLAYBACK_SPEED_VIDEO_GLOBAL
-import org.videolan.tools.KEY_PLAYBACK_SPEED_VIDEO_GLOBAL_VALUE
 import org.videolan.tools.KEY_SUBTITLES_COLOR
 import org.videolan.tools.KEY_VIDEO_CONFIRM_RESUME
 import org.videolan.tools.PLAYLIST_MODE_AUDIO
@@ -413,23 +411,16 @@ object VersionMigration {
     }
 
     /**
-     * Migrate after refactor of the playback speed dialog to move all playback_speed/playback_speed_video to KEY_PLAYBACK_SPEED_AUDIO_GLOBAL/KEY_PLAYBACK_SPEED_VIDEO_GLOBAL
+     * Migrate the legacy audio playback speed preference.
      *
      */
     private fun migrateToVersion14(settings: SharedPreferences) {
-        Log.i(this::class.java.simpleName, "Migration to Version 14: refactor to move all playback_speed/playback_speed_video to KEY_PLAYBACK_SPEED_AUDIO_GLOBAL/KEY_PLAYBACK_SPEED_VIDEO_GLOBAL")
+        Log.i(this::class.java.simpleName, "Migration to Version 14: migrate audio playback speed")
         if (settings.contains("playback_speed")) {
             settings.edit(true) {
                 putBoolean(KEY_PLAYBACK_SPEED_AUDIO_GLOBAL, settings.getBoolean("playback_speed", false))
                 putFloat(KEY_PLAYBACK_SPEED_AUDIO_GLOBAL_VALUE, settings.getFloat("playback_rate", 1F))
                 remove("playback_speed")
-            }
-        }
-        if (settings.contains("playback_speed_video")) {
-            settings.edit(true) {
-                putBoolean(KEY_PLAYBACK_SPEED_VIDEO_GLOBAL, settings.getBoolean("playback_speed_video", false))
-                putFloat(KEY_PLAYBACK_SPEED_VIDEO_GLOBAL_VALUE, settings.getFloat("playback_rate_video", 1F))
-                remove("playback_speed_video")
             }
         }
     }

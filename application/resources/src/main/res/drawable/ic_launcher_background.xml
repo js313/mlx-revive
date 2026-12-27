@@ -13,20 +13,20 @@
                 android:startX="54"
                 android:startY="0"
                 android:type="linear">
-                <!-- orange300 from top to orange500 54% stop -->
+                <!-- accent300 from top to accent500 54% stop -->
                 <item
-                    android:color="@color/orange300"
+                    android:color="@color/accent300"
                     android:offset="0.0" />
                 <item
-                    android:color="@color/orange500"
+                    android:color="@color/accent500"
                     android:offset="0.54" />
-                <!-- orange700 to 72% stop -->
+                <!-- accent700 to 72% stop -->
                 <item
-                    android:color="@color/orange700"
+                    android:color="@color/accent700"
                     android:offset="0.72" />
-                <!-- orange900 to bottom -->
+                <!-- accent900 to bottom -->
                 <item
-                    android:color="@color/orange900"
+                    android:color="@color/accent900"
                     android:offset="1.0" />
             </gradient>
 

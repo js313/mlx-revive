@@ -22,7 +22,8 @@
   ~
   -->
 
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:app="http://schemas.android.com/apk/res-auto"
+        xmlns:android="http://schemas.android.com/apk/res/android"
         android:id="@+id/widget_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
@@ -83,7 +84,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:fontFamily="sans-serif-medium"
+                app:fontFamily="@font/rubik_medium"
                 android:gravity="center"
                 android:text="@string/widget_default_text"
                 android:textColor="@color/white"

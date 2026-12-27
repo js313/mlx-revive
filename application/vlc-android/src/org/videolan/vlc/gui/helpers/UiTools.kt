@@ -135,7 +135,6 @@ import org.videolan.tools.KEY_APP_THEME
 import org.videolan.tools.KEY_INCLUDE_MISSING
 import org.videolan.tools.KEY_INCOGNITO
 import org.videolan.tools.KEY_INCOGNITO_PLAYBACK_SPEED_AUDIO_GLOBAL_VALUE
-import org.videolan.tools.KEY_INCOGNITO_PLAYBACK_SPEED_VIDEO_GLOBAL_VALUE
 import org.videolan.tools.MultiSelectHelper
 import org.videolan.tools.Settings
 import org.videolan.tools.dp
@@ -493,7 +492,7 @@ object UiTools {
                     logoAnimationRunning = false
                 }
                 val partyRight = Party(
-                    colors = listOf(ContextCompat.getColor(activity, R.color.orange200), ContextCompat.getColor(activity, R.color.orange800), ContextCompat.getColor(activity, R.color.orange500)),
+                    colors = listOf(ContextCompat.getColor(activity, R.color.accent200), ContextCompat.getColor(activity, R.color.accent800), ContextCompat.getColor(activity, R.color.accent500)),
                     angle = 0,
                     spread = 60,
                     speed = 3f,
@@ -509,7 +508,7 @@ object UiTools {
                 )
                 konfettiView.start(partyRight)
                 val partyLeft = Party(
-                    colors = listOf(ContextCompat.getColor(activity, R.color.orange200), ContextCompat.getColor(activity, R.color.orange800), ContextCompat.getColor(activity, R.color.orange500)),
+                    colors = listOf(ContextCompat.getColor(activity, R.color.accent200), ContextCompat.getColor(activity, R.color.accent800), ContextCompat.getColor(activity, R.color.accent500)),
                     angle = 180,
                     spread = 60,
                     speed = 3f,
@@ -587,7 +586,6 @@ object UiTools {
         item.isChecked = !item.isChecked
         if (!item.isChecked) {
             settings.edit {
-                remove(KEY_INCOGNITO_PLAYBACK_SPEED_VIDEO_GLOBAL_VALUE)
                 remove(KEY_INCOGNITO_PLAYBACK_SPEED_AUDIO_GLOBAL_VALUE)
             }
         }

@@ -13,6 +13,8 @@
     </style>
 
     <style name="Theme.VLC.Apearance" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="fontFamily">@font/rubik</item>
+        <item name="android:fontFamily">@font/rubik</item>
         <item name="toolbar_popup_style">@style/ThemeOverlay.MaterialComponents</item>
         <item name="actionMenuTextColor">@color/white</item>
 
@@ -23,17 +25,17 @@
         <item name="textInputStyle">@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox
         </item>
 
-        <item name="colorPrimary">@color/orange800</item>
-        <item name="colorPrimaryDark">@color/orange700</item>
-        <item name="colorSecondary">@color/orange800</item>
+        <item name="colorPrimary">@color/accent800</item>
+        <item name="colorPrimaryDark">@color/accent700</item>
+        <item name="colorSecondary">@color/accent800</item>
         <item name="colorOnSecondary">@color/grey50</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="colorAccent">@color/orange800</item>
+        <item name="colorAccent">@color/accent800</item>
         <item name="windowActionModeOverlay">true</item>
         <item name="actionModeTheme">@style/ThemeOverlay.ActionMode</item>
         <item name="actionModeStyle">@style/ActionMode</item>
         <item name="colorOnSurface">@color/black</item>
-        <item name="colorControlHighlight">@color/orange800</item>
+        <item name="colorControlHighlight">@color/accent800</item>
         <item name="colorControlNormal">@color/grey700</item>
 
 
@@ -58,7 +60,7 @@
         <item name="background_actionbar">@color/white</item>
         <item name="audio_player_background_tint">@color/white_transparent_75</item>
         <item name="background_audio_tips">@color/white_transparent_95</item>
-        <item name="audio_browser_separator">@color/orange800</item>
+        <item name="audio_browser_separator">@color/accent800</item>
         <item name="dialog_circle_background">@color/dialog_circle_background</item>
         <item name="font_default">@color/grey900</item>
         <item name="font_light">@color/grey700</item>
@@ -66,17 +68,17 @@
         <item name="font_audio_light">@color/grey700</item>
         <item name="list_subtitle">@color/list_subtitle</item>
         <item name="list_title">@color/list_title</item>
-        <item name="donate_card">@color/orange500</item>
+        <item name="donate_card">@color/accent500</item>
         <item name="donate_item_background">@drawable/donate_background_color</item>
         <item name="android:windowBackground">@color/white</item>
         <item name="audio_chips_color">@color/black_transparent_75</item>
         <item name="audio_chips_text_color">@color/white_transparent_60</item>
-        <item name="bottom_navigation_focus">@color/orange_800_transparent_10</item>
+        <item name="bottom_navigation_focus">@color/accent_800_transparent_10</item>
         <item name="scan_background">@drawable/rounded_corners_scan_progress</item>
         <item name="otp_code_background">@drawable/rounded_corners_otp_code</item>
         <item name="fast_scroller_bubble">@drawable/fastscroller_bubble</item>
         <item name="fast_scroller_handle">@drawable/fastscroller_handle</item>
-        <item name="primary_focus">@color/orange_800_transparent_20</item>
+        <item name="primary_focus">@color/accent_800_transparent_20</item>
         <item name="swipe_refresh_background">?attr/background_default</item>
         <item name="dialogButtonStyle">@style/Widget.MaterialComponents.Button.TextButton.Dialog</item>
         <item name="permission_explanation_background">@color/grey200</item>
@@ -124,25 +126,27 @@
 
     <style name="VLC.Tooltip" parent="Widget.MaterialComponents.Tooltip">
         <item name="android:textAppearance">@style/TextAppearance.VLC.Tooltip</item>
-        <item name="backgroundTint">@color/orange800</item>
+        <item name="backgroundTint">@color/accent800</item>
     </style>
     <style name="VLC.Tooltip.Dark" parent="Widget.MaterialComponents.Tooltip">
         <item name="android:textAppearance">@style/TextAppearance.VLC.Tooltip</item>
-        <item name="backgroundTint">@color/orange500</item>
+        <item name="backgroundTint">@color/accent500</item>
     </style>
 
     <style name="TextAppearance.VLC.Tooltip" parent="TextAppearance.Material3.BodySmall">
         <item name="android:textColor">@color/white</item>
-        <item name="fontFamily">sans-serif-black</item>
+        <item name="fontFamily">@font/rubik_bold</item>
     </style>
 
     <style name="Theme.VLC.PickerDialog" parent="Theme.VLC.PickerDialog.Light"/>
     <style name="Theme.VLC.PickerDialog.Dark" parent="Theme.VLC.PickerDialog.Dark.7"/>
     <style name="Theme.VLC.PickerDialog.Light" parent="Theme.VLC.PickerDialog.Light.7"/>
     <style name="Theme.VLC.PickerDialog.Dark.7" parent="Theme.MaterialComponents.Dialog">
-        <item name="colorPrimary">@color/orange500</item>
-        <item name="colorPrimaryDark">@color/orange700</item>
-        <item name="colorSecondary">@color/orange500</item>
+        <item name="fontFamily">@font/rubik</item>
+        <item name="android:fontFamily">@font/rubik</item>
+        <item name="colorPrimary">@color/accent500</item>
+        <item name="colorPrimaryDark">@color/accent700</item>
+        <item name="colorSecondary">@color/accent500</item>
         <item name="windowNoTitle">true</item>
         <item name="android:gridViewStyle">@style/Theme.VLC.List</item>
         <item name="background_default">@color/grey850</item>
@@ -163,9 +167,11 @@
     </style>
 
     <style name="Theme.VLC.PickerDialog.Light.7" parent="Theme.MaterialComponents.Dialog">
-        <item name="colorPrimary">@color/orange500</item>
-        <item name="colorPrimaryDark">@color/orange700</item>
-        <item name="colorSecondary">@color/orange500</item>
+        <item name="fontFamily">@font/rubik</item>
+        <item name="android:fontFamily">@font/rubik</item>
+        <item name="colorPrimary">@color/accent500</item>
+        <item name="colorPrimaryDark">@color/accent700</item>
+        <item name="colorSecondary">@color/accent500</item>
         <item name="windowNoTitle">true</item>
         <item name="android:gridViewStyle">@style/Theme.VLC.List</item>
         <item name="background_default">@color/white</item>
@@ -187,10 +193,12 @@
     </style>
 
     <style name="Theme.VLC.SendCrashDialog" parent="Theme.MaterialComponents.Dialog">
+        <item name="fontFamily">@font/rubik</item>
+        <item name="android:fontFamily">@font/rubik</item>
         <item name="windowNoTitle">true</item>
-        <item name="colorPrimary">@color/orange800</item>
-        <item name="colorPrimaryDark">@color/orange700</item>
-        <item name="colorAccent">@color/orange500</item>
+        <item name="colorPrimary">@color/accent800</item>
+        <item name="colorPrimaryDark">@color/accent700</item>
+        <item name="colorAccent">@color/accent500</item>
     </style>
 
     <style name="Theme.VLC.Black" parent="Theme.VLC.Black.7" />
@@ -210,6 +218,8 @@
     </style>
 
     <style name="Theme.VLC.Apearance.Black" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="fontFamily">@font/rubik</item>
+        <item name="android:fontFamily">@font/rubik</item>
         <item name="toolbar_popup_style">@style/ThemeOverlay.MaterialComponents.Dark</item>
 
         <item name="android:gridViewStyle">@style/Theme.VLC.List</item>
@@ -219,13 +229,13 @@
         <item name="textInputStyle">@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox
         </item>
 
-        <item name="colorPrimary">@color/orange500</item>
+        <item name="colorPrimary">@color/accent500</item>
         <item name="colorPrimaryDark">@color/transparent</item>
-        <item name="colorAccent">@color/orange600</item>
-        <item name="colorSecondary">@color/orange600</item>
+        <item name="colorAccent">@color/accent600</item>
+        <item name="colorSecondary">@color/accent600</item>
         <item name="colorOnSecondary">@color/grey50</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="colorControlHighlight">@color/orange500</item>
+        <item name="colorControlHighlight">@color/accent500</item>
         <item name="colorControlNormal">@color/grey300</item>
 
         <item name="windowActionModeOverlay">true</item>
@@ -252,7 +262,7 @@
         <item name="background_actionbar">@color/dark_background</item>
         <item name="background_audio_tips">@color/black_transparent_90</item>
         <item name="audio_player_background_tint">@color/black_transparent_50</item>
-        <item name="audio_browser_separator">@color/orange500</item>
+        <item name="audio_browser_separator">@color/accent500</item>
         <item name="dialog_circle_background">@color/dialog_circle_background_dark</item>
         <item name="font_default">@color/grey50</item>
         <item name="font_light">@color/grey600</item>
@@ -260,7 +270,7 @@
         <item name="font_audio_light">@color/grey400</item>
         <item name="list_subtitle">@color/list_subtitle_dark</item>
         <item name="list_title">@color/list_title_dark</item>
-        <item name="donate_card">@color/orange500transparent</item>
+        <item name="donate_card">@color/accent500transparent</item>
         <item name="donate_item_background">@drawable/donate_background_color_dark</item>
         <item name="android:windowBackground">@color/dark_background</item>
         <item name="audio_chips_color">@color/white_transparent_90</item>
@@ -270,7 +280,7 @@
         <item name="otp_code_background">@drawable/rounded_corners_otp_code_dark</item>
         <item name="fast_scroller_bubble">@drawable/fastscroller_bubble_black</item>
         <item name="fast_scroller_handle">@drawable/fastscroller_handle_black</item>
-        <item name="primary_focus">@color/orange_500_transparent_20</item>
+        <item name="primary_focus">@color/accent_500_transparent_20</item>
         <item name="swipe_refresh_background">?attr/background_default_darker</item>
         <item name="dialogButtonStyle">@style/Widget.MaterialComponents.Button.TextButton.Dialog</item>
         <item name="permission_explanation_background">@color/grey800</item>
@@ -300,7 +310,7 @@
         <item name="audio_player_gradient_bottom">@drawable/gradient_audio_player_bottom_dark</item>
         <item name="audio_player_gradient_top">@drawable/gradient_audio_player_top_dark</item>
         <item name="tips_item_background">@color/grey900</item>
-        <item name="about_text_primary">@color/orange500</item>
+        <item name="about_text_primary">@color/accent500</item>
         <item name="widget_preview_rounded_bg">@drawable/rounded_top_corners_left_background_dark</item>
         <item name="sliderStyle">@style/VLC.Slider.Dark</item>
     </style>
@@ -312,10 +322,10 @@
         <item name="subtitleTextStyle">@style/ActionModeSubtitleTextStyle</item>
     </style>
     <style name="ActionModeTitleTextStyle" parent="@style/TextAppearance.AppCompat.Widget.ActionMode.Title">
-        <item name="android:textColor">@color/orange800</item>
+        <item name="android:textColor">@color/accent800</item>
     </style>
     <style name="ActionModeSubtitleTextStyle" parent="@style/TextAppearance.AppCompat.Widget.ActionMode.Subtitle">
-        <item name="android:textColor">@color/orange800</item>
+        <item name="android:textColor">@color/accent800</item>
     </style>
 
     <style name="ActionMode.Dark" parent="Widget.AppCompat.ActionBar.Solid">
@@ -324,17 +334,17 @@
         <item name="subtitleTextStyle">@style/ActionModeSubtitleTextStyleDark</item>
     </style>
     <style name="ActionModeTitleTextStyleDark" parent="@style/TextAppearance.AppCompat.Widget.ActionMode.Title">
-        <item name="android:textColor">@color/orange500</item>
+        <item name="android:textColor">@color/accent500</item>
     </style>
     <style name="ActionModeSubtitleTextStyleDark" parent="@style/TextAppearance.AppCompat.Widget.ActionMode.Subtitle">
-        <item name="android:textColor">@color/orange500</item>
+        <item name="android:textColor">@color/accent500</item>
     </style>
 
     <style name="ThemeOverlay.ActionMode" parent="ThemeOverlay.AppCompat.ActionBar">
-        <item name="colorControlNormal">@color/orange800</item>
+        <item name="colorControlNormal">@color/accent800</item>
     </style>
     <style name="ThemeOverlay.ActionMode.Dark" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
-        <item name="colorControlNormal">@color/orange500</item>
+        <item name="colorControlNormal">@color/accent500</item>
     </style>
 
     <style name="Theme.VLC.Onboarding" parent="Theme.VLC.Onboarding.7"/>
@@ -354,6 +364,8 @@
     </style>
 
     <style name="Theme.VLC.NoTitleBar" parent="Theme.MaterialComponents.Light">
+        <item name="fontFamily">@font/rubik</item>
+        <item name="android:fontFamily">@font/rubik</item>
         <item name="android:windowNoTitle">true</item>
         <item name="font_default">@color/grey900</item>
         <item name="font_light">@color/grey700</item>
@@ -361,10 +373,12 @@
     </style>
 
     <style name="Theme.VLC.Transparent" parent="Theme.MaterialComponents.NoActionBar">
-        <item name="colorPrimary">@color/orange800</item>
+        <item name="fontFamily">@font/rubik</item>
+        <item name="android:fontFamily">@font/rubik</item>
+        <item name="colorPrimary">@color/accent800</item>
         <item name="colorPrimaryDark">@color/transparent</item>
-        <item name="colorAccent">@color/orange500</item>
-        <item name="android:colorAccent">@color/orange500</item>
+        <item name="colorAccent">@color/accent500</item>
+        <item name="android:colorAccent">@color/accent500</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowIsTranslucent">true</item>
     </style>
@@ -381,6 +395,8 @@
     <style name="Theme.VLC.Player" parent="Theme.VLC.Player.7" />
 
     <style name="Theme.VLC.Player.7" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="fontFamily">@font/rubik</item>
+        <item name="android:fontFamily">@font/rubik</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowBackground">@color/transparent</item>
@@ -394,9 +410,9 @@
         <item name="bottom_sheet_radius">4dp</item>
 
 
-        <item name="colorPrimary">@color/orange800</item>
+        <item name="colorPrimary">@color/accent800</item>
         <item name="colorPrimaryDark">@color/transparent</item>
-        <item name="colorAccent">@color/orange500</item>
+        <item name="colorAccent">@color/accent500</item>
         <item name="background_default_darker">@color/grey875</item>
 
         <item name="background_default">@color/grey850</item>
@@ -417,9 +433,9 @@
 
         <item name="list_subtitle">@color/grey400</item>
         <item name="list_title">@color/white</item>
-        <item name="android:colorControlHighlight" tools:targetApi="lollipop">@color/orange500
+        <item name="android:colorControlHighlight" tools:targetApi="lollipop">@color/accent500
         </item>
-        <item name="colorControlHighlight">@color/orange500</item>
+        <item name="colorControlHighlight">@color/accent500</item>
         <item name="player_icon_color">@color/grey50</item>
         <item name="background_audio_tips">@color/white_transparent_95</item>
         <item name="audio_seek_bar">@drawable/audio_seekbar_black</item>
@@ -428,13 +444,15 @@
     <style name="VLCTransparentTheme" parent="VLCTransparentThemeLight" />
 
     <style name="VLCTransparentThemeLight" parent="Theme.MaterialComponents.Light.Dialog.MinWidth">
+        <item name="fontFamily">@font/rubik</item>
+        <item name="android:fontFamily">@font/rubik</item>
 
         <item name="android:background">@android:color/transparent</item>
         <item name="background">@android:color/transparent</item>
 
-        <item name="colorPrimary">@color/orange500</item>
+        <item name="colorPrimary">@color/accent500</item>
         <item name="colorPrimaryDark">@color/transparent</item>
-        <item name="colorAccent">@color/orange500</item>
+        <item name="colorAccent">@color/accent500</item>
 
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:colorBackgroundCacheHint">@android:color/transparent</item>
@@ -446,13 +464,15 @@
     </style>
 
     <style name="VLCTransparentThemeDark" parent="Theme.MaterialComponents.Dialog.MinWidth">
+        <item name="fontFamily">@font/rubik</item>
+        <item name="android:fontFamily">@font/rubik</item>
 
         <item name="android:background">@android:color/transparent</item>
         <item name="background">@android:color/transparent</item>
 
-        <item name="colorPrimary">@color/orange500</item>
+        <item name="colorPrimary">@color/accent500</item>
         <item name="colorPrimaryDark">@color/transparent</item>
-        <item name="colorAccent">@color/orange500</item>
+        <item name="colorAccent">@color/accent500</item>
 
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:colorBackgroundCacheHint">@android:color/transparent</item>
@@ -475,6 +495,8 @@
     </style>
 
     <style name="VLC.CtxTitle" parent="VLC.TextView">
+        <item name="fontFamily">@font/rubik_medium</item>
+        <item name="android:fontFamily">@font/rubik_medium</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textColor">?attr/list_title</item>
         <item name="android:maxLines">1</item>
@@ -483,6 +505,8 @@
     </style>
 
     <style name="VLC.TextViewTitle" parent="VLC.TextView">
+        <item name="fontFamily">@font/rubik_medium</item>
+        <item name="android:fontFamily">@font/rubik_medium</item>
         <item name="android:textSize">@dimen/audio_item_title_size</item>
         <item name="android:textColor">?attr/list_title</item>
         <item name="android:maxLines">2</item>
@@ -498,6 +522,8 @@
     </style>
 
     <style name="VLC.Player.TimeText" parent="TextAppearance.AppCompat">
+        <item name="fontFamily">@font/rubik_medium</item>
+        <item name="android:fontFamily">@font/rubik_medium</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:shadowColor">@color/blacktransparent</item>
@@ -510,14 +536,16 @@
 
     <style name="VLC.Onboarding.Title" parent="TextAppearance.AppCompat.Headline">
         <item name="android:textSize">22sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">@font/rubik_medium</item>
+        <item name="android:fontFamily">@font/rubik_medium</item>
         <item name="android:textColor">@color/white</item>
     </style>
 
     <style name="KeyboardButton">
         <item name="android:background">@drawable/keyboard_button_background</item>
         <item name="android:focusable">true</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">@font/rubik_medium</item>
+        <item name="android:fontFamily">@font/rubik_medium</item>
         <item name="android:gravity">center</item>
         <item name="android:textSize">16sp</item>
         <item name="android:elevation">0dp</item>
@@ -525,7 +553,7 @@
 
     <style name="VLC.Onboarding.Text" parent="TextAppearance.AppCompat.Headline">
         <item name="android:textSize">16sp</item>
-        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:fontFamily">@font/rubik</item>
         <item name="android:textColor">@color/white_transparent_80</item>
     </style>
 
@@ -645,7 +673,7 @@
     <!-- Tips Apearance-->
 
     <style name="TipsFontStyle">
-        <item name="android:textColor">@color/orange700</item>
+        <item name="android:textColor">@color/accent700</item>
         <item name="android:textStyle">bold</item>
     </style>
 
@@ -674,12 +702,14 @@
         <item name="android:minHeight">56dp</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:textColor">?attr/font_default</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">@font/rubik_medium</item>
+        <item name="android:fontFamily">@font/rubik_medium</item>
         <item name="android:textSize">18sp</item>
     </style>
 
     <style name="Theme.VLC.HorizontalListTitle">
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">@font/rubik_medium</item>
+        <item name="android:fontFamily">@font/rubik_medium</item>
         <item name="android:textColor">?attr/colorAccent</item>
         <item name="android:textSize">18sp</item>
     </style>
@@ -721,7 +751,8 @@
     <style name="About.Title">
         <item name="android:textSize">16sp</item>
         <item name="android:textColor">?attr/font_default</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">@font/rubik_medium</item>
+        <item name="android:fontFamily">@font/rubik_medium</item>
 
     </style>
 

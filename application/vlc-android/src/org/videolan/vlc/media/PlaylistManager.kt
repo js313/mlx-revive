@@ -58,6 +58,8 @@ class PlaylistManager(val service: PlaybackService) : PlaylistOrchestrator, Medi
         val repeating = MutableStateFlow(PlaybackStateCompat.REPEAT_MODE_NONE)
         val shuffling = MutableStateFlow(false)
         var playingAsAudio = false
+        // Keep the rate across playback service restarts without saving it to disk.
+        private var sessionVideoRate = 1F
     }
 
     private val medialibrary by lazy(LazyThreadSafetyMode.NONE) { Medialibrary.getInstance() }
@@ -260,14 +262,27 @@ class PlaylistManager(val service: PlaybackService) : PlaylistOrchestrator, Medi
         restoreSpeed(mw)
     }
 
-    /**
-     * Restore the playback speed of the current media.
-     *
-     * @param media
-     */
+    internal fun isVideoPlayback(media: MediaWrapper? = getCurrentMedia()): Boolean {
+        return media != null && !media.hasFlag(MediaWrapper.MEDIA_FORCE_AUDIO) &&
+                (media.type == MediaWrapper.TYPE_VIDEO || media.hasFlag(MediaWrapper.MEDIA_VIDEO) ||
+                        (media.type != MediaWrapper.TYPE_AUDIO && player.isVideoPlaying()))
+    }
+
+    internal fun setRate(rate: Float, save: Boolean) {
+        if (save && !isBenchmark && isVideoPlayback()) sessionVideoRate = rate
+        player.setRate(rate)
+    }
+
+    internal fun resetSessionVideoRate() {
+        sessionVideoRate = 1F
+        if (isVideoPlayback()) service.setRate(1F, false)
+    }
+
+    override fun videoPlaybackRate(media: MediaWrapper): Float? =
+        if (isVideoPlayback(media)) sessionVideoRate else null
+
     override fun restoreSpeed(media: MediaWrapper) {
-        val playbackRate = persistenceManager.restoreSpeed(media, player.isVideoPlaying())
-        player.setRate(playbackRate, false)
+        player.setRate(videoPlaybackRate(media) ?: persistenceManager.restoreAudioSpeed(media))
     }
 
     @Synchronized
@@ -354,7 +369,6 @@ class PlaylistManager(val service: PlaybackService) : PlaylistOrchestrator, Medi
             shuffling = shuffling,
             currentIndex = currentIndex,
             currentTime = player.getCurrentTime(),
-            rate = player.getRate(),
             firstMedia = getMedia(0),
             reset = reset,
             video = video
