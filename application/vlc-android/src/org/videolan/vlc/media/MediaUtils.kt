@@ -288,6 +288,21 @@ object MediaUtils {
         }
     }
 
+    internal fun openFolderVideos(context: Context, files: List<MediaWrapper>, selected: MediaWrapper) {
+        val videos = files.filterTo(mutableListOf()) { it.type == MediaWrapper.TYPE_VIDEO && it.isPresent }
+        val position = videos.indexOfFirst { it.uri == selected.uri }
+        selected.removeFlags(MediaWrapper.MEDIA_FORCE_AUDIO)
+        if (position == -1) {
+            openMedia(context, selected)
+            return
+        }
+        videos[position] = selected
+        videos.forEach { it.removeFlags(MediaWrapper.MEDIA_FORCE_AUDIO) }
+        SuspendDialogCallback(context) { service ->
+            service.load(videos, position, keepOrder = true)
+        }
+    }
+
     @JvmOverloads
     fun openPlaylist(context: Context?, playlistId: Long, position: Int = 0, shuffle: Boolean = false) {
         if (playlistId == -1L || context == null) return

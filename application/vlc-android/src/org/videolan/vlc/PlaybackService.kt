@@ -1538,7 +1538,10 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
     }
 
     @MainThread
-    fun load(mediaList: List<MediaWrapper>, position: Int) = lifecycleScope.launch { playlistManager.load(mediaList, position) }
+    @JvmOverloads
+    fun load(mediaList: List<MediaWrapper>, position: Int, keepOrder: Boolean = false) = lifecycleScope.launch {
+        playlistManager.load(mediaList, position, keepOrder = keepOrder)
+    }
 
     private fun updateMediaQueue() = lifecycleScope.launch(start = CoroutineStart.UNDISPATCHED) {
         if (!this@PlaybackService::mediaSession.isInitialized) initMediaSession()

@@ -158,8 +158,14 @@ class PlaylistManager(val service: PlaybackService) : PlaylistOrchestrator, Medi
     fun loadLocations(mediaPathList: List<String>, position: Int) = playlistLoader.loadLocations(mediaPathList, position)
 
     @MainThread
-    suspend fun load(list: List<MediaWrapper>, position: Int, mlUpdate: Boolean = false, avoidErasingStop: Boolean = false) {
-        playlistLoader.load(list, position, mlUpdate, avoidErasingStop)
+    suspend fun load(
+        list: List<MediaWrapper>,
+        position: Int,
+        mlUpdate: Boolean = false,
+        avoidErasingStop: Boolean = false,
+        keepOrder: Boolean = false
+    ) {
+        playlistLoader.load(list, position, mlUpdate, avoidErasingStop, keepOrder)
     }
 
     fun loadLastPlaylist(type: Int = PLAYLIST_TYPE_AUDIO): Boolean = playlistLoader.loadLastPlaylist(type)

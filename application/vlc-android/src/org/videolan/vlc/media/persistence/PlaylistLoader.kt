@@ -70,7 +70,8 @@ class PlaylistLoader(
         list: List<MediaWrapper>,
         position: Int,
         mlUpdate: Boolean = false,
-        avoidErasingStop: Boolean = false
+        avoidErasingStop: Boolean = false,
+        keepOrder: Boolean = false
     ) {
         playlistManager.saveMediaList()
         playlistManager.savePosition()
@@ -99,6 +100,7 @@ class PlaylistLoader(
             playQueue.addEventListener(playlistManager)
         }
 
+        if (keepOrder) playlistManager.shuffling = false
         if (!avoidErasingStop) settings.putSingle(AUDIO_STOP_AFTER, -1)
         playlistManager.stopAfter = settings.getInt(AUDIO_STOP_AFTER, -1)
         if (playlistManager.stopAfter < position) playlistManager.stopAfter = -1

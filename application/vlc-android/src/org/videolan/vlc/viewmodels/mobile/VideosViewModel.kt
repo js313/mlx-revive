@@ -26,6 +26,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
@@ -195,8 +196,15 @@ class VideosViewModel(context: Context, type: VideoGroupingType, val folder: Fol
             mw.removeFlags(MediaWrapper.MEDIA_FORCE_AUDIO)
             PlaylistManager.playingAsAudio = false
         }
-        if (forceAll) {
-            when(val prov = provider) {
+        val prov = provider
+        if (folder != null && prov is VideosProvider && !forceAudio) {
+            if (fromStart) mw.addFlags(MediaWrapper.MEDIA_FROM_START)
+            context.lifecycleScope.launch {
+                val videos = withContext(Dispatchers.IO) { prov.loadAll() }
+                MediaUtils.openFolderVideos(context, videos, mw)
+            }
+        } else if (forceAll) {
+            when (prov) {
                 is VideosProvider -> MediaUtils.playAll(context, prov, position, false, forceAudio)
                 is FoldersProvider -> MediaUtils.playAllTracks(context, prov, position, false, forceAudio)
                 is VideoGroupsProvider -> MediaUtils.playAllTracks(context, prov, mw, false, forceAudio)

@@ -618,7 +618,7 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
                 CTX_PLAY_FROM_START -> viewModel.playVideo(activity, media, position, fromStart = true)
                 CTX_PLAY_AS_AUDIO -> viewModel.playAudio(activity, media)
                 CTX_PLAY_ALL -> viewModel.playVideo(activity, media, position, forceAll = true)
-                CTX_PLAY -> viewModel.play(position)
+                CTX_PLAY -> if (viewModel.folder != null) viewModel.playVideo(activity, media, position) else viewModel.play(position)
                 CTX_INFORMATION -> showInfoDialog(media)
                 CTX_DELETE -> removeItem(media)
                 CTX_APPEND -> MediaUtils.appendMedia(activity, media)

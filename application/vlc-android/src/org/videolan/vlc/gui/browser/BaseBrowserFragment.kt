@@ -609,6 +609,15 @@ abstract class BaseBrowserFragment : MediaBrowserFragment<BrowserModel>(), IRefr
         }
     }
 
+    private fun openFile(media: MediaWrapper) {
+        val context = requireContext()
+        if (!isRootDirectory && media.type == MediaWrapper.TYPE_VIDEO) {
+            MediaUtils.openFolderVideos(context, adapter.getAll().filterIsInstance<MediaWrapper>(), media)
+        } else {
+            MediaUtils.openMedia(context, media)
+        }
+    }
+
     override fun enableSearchOption() = !isRootDirectory
 
     override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
@@ -750,20 +759,25 @@ abstract class BaseBrowserFragment : MediaBrowserFragment<BrowserModel>(), IRefr
             if (mediaWrapper.type == MediaWrapper.TYPE_DIR) browse(mediaWrapper, true)
             else {
                 lifecycleScope.launch {
-                    val media = viewModel.getMediaWithMeta(requireActivity(), item).apply {
-                        if (Settings.getInstance(requireActivity()).getBoolean(KEY_QUICK_PLAY_DEFAULT, false))
-                            addFlags(MediaWrapper.MEDIA_NO_PARSE)
+                    val context = requireActivity()
+                    val settings = Settings.getInstance(context)
+                    val quickPlay = settings.getBoolean(KEY_QUICK_PLAY_DEFAULT, false)
+                    val media = viewModel.getMediaWithMeta(context, mediaWrapper).apply {
+                        if (quickPlay) addFlags(MediaWrapper.MEDIA_NO_PARSE)
                     }
-                    when (DefaultPlaybackActionMediaType.FILE.getCurrentPlaybackAction(Settings.getInstance(requireActivity()))) {
-                        DefaultPlaybackAction.PLAY -> MediaUtils.openMedia(requireContext(), viewModel.getMediaWithMeta(requireActivity(), media))
+                    when (DefaultPlaybackActionMediaType.FILE.getCurrentPlaybackAction(settings)) {
+                        DefaultPlaybackAction.PLAY -> openFile(media)
                         DefaultPlaybackAction.ADD_TO_QUEUE -> MediaUtils.appendMedia(activity, media)
                         DefaultPlaybackAction.INSERT_NEXT -> MediaUtils.insertNext(activity, media)
-                        else -> {
+                        DefaultPlaybackAction.PLAY_ALL -> {
+                            if (!isRootDirectory && media.type == MediaWrapper.TYPE_VIDEO) {
+                                openFile(media)
+                                return@launch
+                            }
                             val media = viewModel.dataset.getList().filter { it.itemType != MediaWrapper.TYPE_DIR }
                                 .map {
-                                    viewModel.getMediaWithMeta(requireActivity(), it as MediaWrapper).apply {
-                                        if (Settings.getInstance(requireActivity()).getBoolean(KEY_QUICK_PLAY_DEFAULT, false))
-                                            addFlags(MediaWrapper.MEDIA_NO_PARSE)
+                                    viewModel.getMediaWithMeta(context, it as MediaWrapper).apply {
+                                        if (quickPlay) addFlags(MediaWrapper.MEDIA_NO_PARSE)
                                     }
                                 }
                             MediaUtils.openList(v.context, media, position)
@@ -834,15 +848,19 @@ abstract class BaseBrowserFragment : MediaBrowserFragment<BrowserModel>(), IRefr
         val mw = adapter.getItemByPosition(position) as? MediaWrapper
                 ?: return
         when (option) {
-            CTX_PLAY -> lifecycleScope.launch { MediaUtils.openMedia(activity, viewModel.getMediaWithMeta(requireActivity(), mw)) }
+            CTX_PLAY -> lifecycleScope.launch { openFile(viewModel.getMediaWithMeta(requireActivity(), mw)) }
             CTX_QUICK_PLAY -> lifecycleScope.launch {
                 val mediaWithMeta = viewModel.getMediaWithMeta(requireActivity(), mw)
-                mediaWithMeta.addFlags(0x40)
-                MediaUtils.openMedia(activity, mediaWithMeta)
+                mediaWithMeta.addFlags(MediaWrapper.MEDIA_NO_PARSE)
+                openFile(mediaWithMeta)
             }
             CTX_PLAY_ALL -> {
                 mw.removeFlags(MediaWrapper.MEDIA_FORCE_AUDIO)
-                playAll(mw)
+                if (!isRootDirectory && mw.type == MediaWrapper.TYPE_VIDEO) {
+                    lifecycleScope.launch { openFile(viewModel.getMediaWithMeta(requireActivity(), mw)) }
+                } else {
+                    playAll(mw)
+                }
             }
 
             CTX_APPEND -> lifecycleScope.launch {
