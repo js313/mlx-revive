@@ -90,9 +90,12 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.databinding.BindingAdapter
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
@@ -542,6 +545,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        ProcessLifecycleOwner.get().lifecycle.addObserver(brightnessSessionObserver)
         dialogsDelegate.observeDialogs(this, this)
         Util.checkCpuCompatibility(this)
 
@@ -1035,11 +1039,15 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
     }
 
     private fun restoreBrightness() {
-        if (nightDimming > 0f) {
+        val brightness = sessionBrightness
+        if (brightness != null && isOnPrimaryDisplay && !isBenchmark) {
+            setWindowBrightness(brightness.windowBrightness)
+            setNightDimming(if (isNightDimmingEnabled) brightness.nightDimming else 0f)
+        } else if (nightDimming > 0f) {
             setWindowBrightness(MIN_SCREEN_BRIGHTNESS)
         } else if (settings.getBoolean(SAVE_BRIGHTNESS, false)) {
-            val brightness = settings.getFloat(BRIGHTNESS_VALUE, -1f)
-            if (brightness != -1f) setWindowBrightness(brightness)
+            val savedBrightness = settings.getFloat(BRIGHTNESS_VALUE, -1f)
+            if (savedBrightness != -1f) setWindowBrightness(savedBrightness)
         }
     }
 
@@ -1918,6 +1926,9 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
 
         setWindowBrightness(brightness)
         setNightDimming((-newLevel).coerceAtLeast(0f))
+        if (isOnPrimaryDisplay && !isBenchmark) {
+            sessionBrightness = PlaybackBrightness(brightness, nightDimming)
+        }
         val percent = when {
             nightDimming > 0f -> -(nightDimming * 100).roundToInt().coerceAtLeast(1)
             nightDimmingEnabled && newLevel == 0f -> 0
@@ -2612,11 +2623,20 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         }
     }
 
+    private data class PlaybackBrightness(val windowBrightness: Float, val nightDimming: Float)
+
     companion object {
 
         private const val TAG = "VLC/VideoPlayerActivity"
         private const val MIN_SCREEN_BRIGHTNESS = 0.01f
         private const val MAX_NIGHT_DIMMING_ALPHA = 0.90f
+
+        private var sessionBrightness: PlaybackBrightness? = null
+        private val brightnessSessionObserver = object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) {
+                sessionBrightness = null
+            }
+        }
 
         private val ACTION_RESULT = "player.result".buildPkgString()
         private const val EXTRA_POSITION = "extra_position"
