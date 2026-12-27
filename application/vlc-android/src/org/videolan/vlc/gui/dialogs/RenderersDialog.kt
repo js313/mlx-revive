@@ -86,7 +86,7 @@ class RenderersDialog : DialogFragment() {
 
     private inner class RendererAdapter : DiffUtilAdapter<RendererItem, SelectorViewHolder<ItemRendererBinding>>() {
 
-        val orangeColor by lazy {
+        val accentColor by lazy {
             val typedValue = TypedValue()
             val theme: Resources.Theme = context!!.theme
             theme.resolveAttribute(R.attr.colorPrimary, typedValue, true)
@@ -104,8 +104,8 @@ class RenderersDialog : DialogFragment() {
             holder.binding.renderer = renderers[position]
             holder.binding.rendererIcon.setImageDrawable(ContextCompat.getDrawable(holder.binding.rendererIcon.context, if (renderers[position].type == "chromecast")  R.drawable.ic_dialog_renderer else R.drawable.ic_dialog_unknown))
             if (renderers[position] == PlaybackService.renderer.value) {
-                holder.binding.rendererName.setTextColor(orangeColor)
-                ImageViewCompat.setImageTintList(holder.binding.rendererIcon, ColorStateList.valueOf(orangeColor))
+                holder.binding.rendererName.setTextColor(accentColor)
+                ImageViewCompat.setImageTintList(holder.binding.rendererIcon, ColorStateList.valueOf(accentColor))
             } else ImageViewCompat.setImageTintList(holder.binding.rendererIcon, null)
         }
 

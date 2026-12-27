@@ -53,7 +53,7 @@ open class ShallowVideoPlayer : VideoPlayerActivity() {
     }
 
 
-    override fun onAudioSubClick(anchor: View?) {}
+    override fun showTrackSelection() {}
 
     override fun onClick(v: View) {}
 }

@@ -29,7 +29,7 @@
         android:textAllCaps="true"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="sans-serif-medium"
+        app:fontFamily="@font/rubik_medium"
         android:letterSpacing="0.1"
         android:textColor="@color/standard_selection_control_normal_primary"
         android:drawablePadding="8dp"

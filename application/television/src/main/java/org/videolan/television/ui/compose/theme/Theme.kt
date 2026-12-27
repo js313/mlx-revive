@@ -25,15 +25,14 @@
 package org.videolan.television.ui.compose.theme
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Orange500,
-    secondary = Orange800,
+    primary = Accent500,
+    secondary = Accent800,
     background = BackgroundColorMedium,
     surface = BackgroundColorMedium,
     surfaceVariant = BackgroundColor,
@@ -43,9 +42,9 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val SettingsColorScheme = darkColorScheme(
-    primary = Orange800,
+    primary = Accent800,
     onPrimary = White,
-    primaryContainer = Orange800,
+    primaryContainer = Accent800,
     onPrimaryContainer = White,
     secondary = Gray200,
     onSecondary = Black,

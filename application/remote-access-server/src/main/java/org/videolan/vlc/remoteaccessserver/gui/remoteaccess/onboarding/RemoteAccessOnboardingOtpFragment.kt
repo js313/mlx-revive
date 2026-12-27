@@ -95,10 +95,10 @@ class RemoteAccessOnboardingOtpFragment : RemoteAccessOnboardingFragment() {
         accessTransAnimator.duration = 500
 
 
-        val orange = ContextCompat.getColor(requireActivity(), R.color.orange500)
+        val accent = ContextCompat.getColor(requireActivity(), R.color.accent500)
         val red = ContextCompat.getColor(requireActivity(), R.color.red)
         val green = ContextCompat.getColor(requireActivity(), R.color.green400)
-        val colorAnimation = ValueAnimator.ofObject(ArgbEvaluator(), orange, red)
+        val colorAnimation = ValueAnimator.ofObject(ArgbEvaluator(), accent, red)
         colorAnimation.duration = 500
 
         colorAnimation.addUpdateListener { animator -> browserLink.setBackgroundColor(animator.animatedValue as Int) }
@@ -112,7 +112,7 @@ class RemoteAccessOnboardingOtpFragment : RemoteAccessOnboardingFragment() {
                 viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                     delay(2000)
                     access.alpha = 0F
-                    browserLink.setBackgroundColor(orange)
+                    browserLink.setBackgroundColor(accent)
                     iteration++
                     animSet.start()
                 }
@@ -139,7 +139,7 @@ class RemoteAccessOnboardingOtpFragment : RemoteAccessOnboardingFragment() {
                     browserOTP.text = ""
 
                     access.setImageDrawable(ContextCompat.getDrawable(requireActivity(), if (iteration % 2 == 0) R.drawable.ic_remote_access_onboarding_verified else R.drawable.ic_remote_access_onboarding_denied))
-                    colorAnimation.setIntValues(orange, if (iteration % 2 == 0) green else red)
+                    colorAnimation.setIntValues(accent, if (iteration % 2 == 0) green else red)
                     accessAnims.start()
                 }
             }

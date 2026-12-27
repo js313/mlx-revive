@@ -236,12 +236,14 @@ internal class MediaSessionCallback(private val playbackService: PlaybackService
                 val steps = listOf(0.50f, 0.80f, 1.00f, 1.10f, 1.20f, 1.50f, 2.00f)
                 val index = 1 + steps.indexOf(steps.minByOrNull { (playbackService.rate - it).absoluteValue })
                 val speed = steps[index % steps.size]
-                val settings = Settings.getInstance(playbackService)
-                settings.edit {
-                    if (settings.getBoolean(KEY_PLAYBACK_SPEED_AUDIO_GLOBAL, false))
-                        putFloat(KEY_PLAYBACK_SPEED_AUDIO_GLOBAL_VALUE, speed)
-                    else
-                        PlaylistManager.currentPlayedMedia.value?.setStringMeta(MediaWrapper.META_SPEED, speed.toString())
+                if (!playbackService.playlistManager.isVideoPlayback()) {
+                    val settings = Settings.getInstance(playbackService)
+                    settings.edit {
+                        if (settings.getBoolean(KEY_PLAYBACK_SPEED_AUDIO_GLOBAL, false))
+                            putFloat(KEY_PLAYBACK_SPEED_AUDIO_GLOBAL_VALUE, speed)
+                        else
+                            PlaylistManager.currentPlayedMedia.value?.setStringMeta(MediaWrapper.META_SPEED, speed.toString())
+                    }
                 }
                 playbackService.setRate(speed, true)
             }
@@ -473,6 +475,6 @@ internal class MediaSessionCallback(private val playbackService: PlaybackService
 
     override fun onSkipToQueueItem(id: Long) = playbackService.playIndexOrLoadLastPlaylist(id.toInt())
 
-    override fun onSetPlaybackSpeed(speed: Float) = playbackService.setRate(speed.coerceIn(0.5f, 2.0f), false)
+    override fun onSetPlaybackSpeed(speed: Float) = playbackService.setRate(speed.coerceIn(0.5f, 2.0f), true)
 
 }

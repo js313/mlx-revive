@@ -71,7 +71,6 @@ import org.videolan.tools.HINGE_ON_RIGHT
 import org.videolan.tools.KEY_ALWAYS_FAST_SEEK
 import org.videolan.tools.KEY_ENABLE_CASTING
 import org.videolan.tools.KEY_ENABLE_CLONE_MODE
-import org.videolan.tools.KEY_PLAYBACK_SPEED_VIDEO_GLOBAL
 import org.videolan.tools.SCREENSHOT_MODE
 import org.videolan.tools.SHOW_ORIENTATION_BUTTON
 import org.videolan.tools.Settings
@@ -680,6 +679,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
                UiTools.snacker(player, R.string.ab_repeat_fastseek_warning, false)
             }
             abRepeatAddMarker.setOnClickListener(player)
+            hudBinding.playerOverlaySpeed.setOnClickListener(if (enabled) player else null)
             hudBinding.orientationToggle.setOnClickListener(if (enabled) player else null)
             hudBinding.orientationToggle.setOnLongClickListener(if (enabled) player else null)
             hudBinding.swipeToUnlock.setOnStartTouchingListener { showOverlayTimeout(VideoPlayerActivity.OVERLAY_INFINITE) }
@@ -829,7 +829,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
             val smallMargin = player.resources.getDimension(R.dimen.small_margins_sides)
 
 
-            applyMargin(hudBinding.playerOverlayTracks, if (!player.isTv) smallMargin.toInt() else overscanHorizontal, false)
+            applyMargin(hudBinding.playerOverlaySpeed, if (!player.isTv) smallMargin.toInt() else overscanHorizontal, false)
             applyMargin(hudBinding.playerOverlayAdvFunction, if (!player.isTv) smallMargin.toInt() else overscanHorizontal, true)
 
             hudBinding.playerOverlaySeekbar.setPadding(overscanHorizontal, 0, overscanHorizontal, 0)
@@ -953,7 +953,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
                 hudBinding.playerOverlayForward.contentDescription = player.resources.getQuantityString(R.plurals.talkback_action_forward, Settings.videoJumpDelay, Settings.videoJumpDelay)
                 hudBinding.playerOverlayForwardText.visibility = if (show) View.VISIBLE else View.INVISIBLE
             }
-            hudBinding.playerOverlayTracks.visibility = if (show) View.VISIBLE else View.INVISIBLE
+            hudBinding.playerOverlaySpeed.visibility = if (show && !player.displayManager.isOnRenderer) View.VISIBLE else View.INVISIBLE
             hudBinding.playerOverlayAdvFunction.visibility = if (show) View.VISIBLE else View.INVISIBLE
             hudBinding.playerResize.visibility = if (show) View.VISIBLE else View.INVISIBLE
             if (hasPlaylist) {
@@ -998,11 +998,6 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
             hudRightBinding.playbackSpeedQuickAction.text = player.service?.rate?.formatRateString()
             hudRightBinding.playbackSpeedQuickAction.contentDescription = player.getString(R.string.playback_speed) + ". " + player.service?.rate?.formatRateString()
             if (player.service?.rate == 1.0F) hudRightBinding.playbackSpeedQuickAction.setGone()
-            if (Settings.getInstance(player).getBoolean(KEY_PLAYBACK_SPEED_VIDEO_GLOBAL, false)) {
-                hudRightBinding.playbackSpeedQuickAction.chipIcon = ContextCompat.getDrawable(player, R.drawable.ic_speed_all)
-            } else {
-                hudRightBinding.playbackSpeedQuickAction.chipIcon = ContextCompat.getDrawable(player, R.drawable.ic_speed)
-            }
         }
     }
 

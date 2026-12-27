@@ -1303,7 +1303,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                 return true
             }
             KeyEvent.KEYCODE_V, KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK, KeyEvent.KEYCODE_BUTTON_X -> {
-                onAudioSubClick(if (overlayDelegate.isHudBindingInitialized()) overlayDelegate.hudBinding.playerOverlayTracks else null)
+                showTrackSelection()
                 return true
             }
             KeyEvent.KEYCODE_A -> {
@@ -1448,7 +1448,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                 return true
             }
             KeyEvent.KEYCODE_CAPTIONS -> {
-                onAudioSubClick(if (overlayDelegate.isHudBindingInitialized()) overlayDelegate.hudBinding.playerOverlayTracks else null)
+                showTrackSelection()
                 return true
             }
             KeyEvent.KEYCODE_C -> {
@@ -1941,7 +1941,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         window.attributes = lp
     }
 
-    open fun onAudioSubClick(anchor: View?) {
+    open fun showTrackSelection() {
         overlayDelegate.showTracks()
         overlayDelegate.hideOverlay(false)
     }
@@ -2047,7 +2047,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                 clone = displayManager.isSecondary
                 recreate()
             }
-            R.id.playback_speed_quick_action -> {
+            R.id.player_overlay_speed, R.id.playback_speed_quick_action -> {
                 val newFragment = PlaybackSpeedDialog.newInstance()
                 newFragment.onDismissListener = DialogInterface.OnDismissListener { overlayDelegate.dimStatusBar(true) }
                 newFragment.show(supportFragmentManager, "playback_speed")
@@ -2326,6 +2326,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
                 // Handle playback
                 if (resumePlaylist) {
                     if (continueplayback) {
+                        service.playlistManager.restoreSpeed(media)
                         if (displayManager.isPrimary) service.flush()
                         onPlaying()
                     } else service.playIndex(positionInPlaylist)

@@ -41,14 +41,14 @@
                         style="?attr/materialButtonOutlinedStyle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/playback_speed_this_video" />
+                        android:text="@string/playback_speed_this_track" />
 
                 <com.google.android.material.button.MaterialButton
                         android:id="@+id/all_media"
                         style="?attr/materialButtonOutlinedStyle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/playback_speed_all_videos" />
+                        android:text="@string/playback_speed_all_tracks" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <TextView

@@ -58,7 +58,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="16dp"
                             android:layout_marginEnd="8dp"
-                            android:fontFamily="sans-serif-medium"
+                            app:fontFamily="@font/rubik_medium"
                             android:textSize="16sp"
                             app:layout_constraintBottom_toBottomOf="@+id/status_button"
                             app:layout_constraintEnd_toStartOf="@+id/status_button"

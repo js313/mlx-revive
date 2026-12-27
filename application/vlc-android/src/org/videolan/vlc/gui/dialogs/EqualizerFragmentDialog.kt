@@ -312,7 +312,7 @@ class EqualizerFragmentDialog : VLCBottomSheetDialogFragment(), Slider.OnChangeL
      * The custom presets background, with a focused state for the D-pad
      */
     private fun customChipBackground(): ColorStateList {
-        val color = ContextCompat.getColor(requireContext(), R.color.orange_800_transparent_10)
+        val color = ContextCompat.getColor(requireContext(), R.color.accent_800_transparent_10)
         return ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
             intArrayOf(ColorUtils.setAlphaComponent(color, 0x66), color)

@@ -103,7 +103,7 @@ class PlaylistLoader(
         playlistManager.stopAfter = settings.getInt(AUDIO_STOP_AFTER, -1)
         if (playlistManager.stopAfter < position) playlistManager.stopAfter = -1
         playlistManager.clearABRepeat()
-        player.setRate(1.0f, false)
+        player.setRate(1F)
         playlistManager.playIndex(playlistManager.currentIndex)
         service.onPlaylistLoaded()
 
@@ -138,7 +138,6 @@ class PlaylistLoader(
         return persistenceManager.loadLastPlaylist(
             type = type,
             scope = playlistManager,
-            player = player,
             onShufflingChanged = { playlistManager.shuffling = it },
             onSavedTimeChanged = { playlistManager.savedTime = it },
             loadFn = { list, pos, mlUpdate, avoidErasingStop ->
