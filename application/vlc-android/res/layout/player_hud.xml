@@ -327,19 +327,20 @@
                     android:scaleType="fitCenter"
                     tools:visibility="visible"
                     vlc:layout_constraintBottom_toBottomOf="@+id/player_overlay_play"
-                    vlc:layout_constraintEnd_toStartOf="@+id/orientation_toggle"
+                    vlc:layout_constraintEnd_toStartOf="@+id/player_touch_lock"
                     vlc:layout_constraintHorizontal_chainStyle="spread_inside"
                     vlc:layout_constraintStart_toStartOf="parent"
                     vlc:layout_constraintTop_toTopOf="@+id/player_overlay_play"
                     vlc:srcCompat="@drawable/ic_speed" />
 
             <ImageView
-                    android:id="@+id/orientation_toggle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:id="@+id/player_touch_lock"
+                    android:layout_width="32dp"
+                    android:layout_height="48dp"
+                    android:padding="4dp"
                     android:layout_gravity="center_vertical"
                     android:layout_marginStart="@dimen/small_margins_sides"
-                    android:contentDescription="@string/lock_orientation_description"
+                    android:contentDescription="@string/lock_player_controls"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:focusable="true"
                     android:visibility="visible"
@@ -348,7 +349,7 @@
                     vlc:layout_constraintEnd_toStartOf="@+id/player_space_left"
                     vlc:layout_constraintStart_toEndOf="@+id/player_overlay_speed"
                     vlc:layout_constraintTop_toTopOf="@+id/player_overlay_play"
-                    vlc:srcCompat="@drawable/ic_player_rotate" />
+                    vlc:srcCompat="@drawable/ic_lock_player" />
 
             <Space
                     android:id="@+id/player_space_left"
@@ -356,7 +357,7 @@
                     android:layout_height="wrap_content"
                     vlc:layout_constraintBottom_toBottomOf="@+id/playlist_previous"
                     vlc:layout_constraintEnd_toStartOf="@+id/playlist_previous"
-                    vlc:layout_constraintStart_toEndOf="@+id/orientation_toggle"
+                    vlc:layout_constraintStart_toEndOf="@+id/player_touch_lock"
                     vlc:layout_constraintTop_toTopOf="@+id/playlist_previous" />
 
             <ImageView

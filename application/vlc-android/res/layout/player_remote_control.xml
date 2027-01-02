@@ -200,4 +200,6 @@
             android:layout_height="match_parent"
             android:layout="@layout/player_options" />
 
+    <include layout="@layout/player_touch_lock" />
+
 </RelativeLayout>

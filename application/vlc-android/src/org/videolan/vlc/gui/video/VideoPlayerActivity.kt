@@ -643,6 +643,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         val xRange = dm.widthPixels.coerceAtLeast(dm.heightPixels)
         val sc = ScreenConfig(dm, xRange, yRange, resources.configuration.orientation)
         touchDelegate = VideoTouchDelegate(this, generateTouchFlags(), sc, isTv)
+        if (savedInstanceState?.getBoolean(KEY_TOUCH_LOCKED) == true) overlayDelegate.lockTouches()
         UiTools.setRotationAnimation(this)
         if (savedInstanceState != null) {
             savedTime = savedInstanceState.getLong(KEY_TIME)
@@ -679,7 +680,9 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (optionsDelegate?.isShowing() == true) {
+                if (overlayDelegate.isTouchLocked) {
+                    overlayDelegate.showTouchUnlock()
+                } else if (optionsDelegate?.isShowing() == true) {
                     optionsDelegate?.hide()
                 } else if (resizeDelegate.isShowing()) {
                     resizeDelegate.hideResizeOverlay()
@@ -842,6 +845,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_TOUCH_LOCKED, overlayDelegate.isTouchLocked)
         outState.putFloat(NIGHT_DIMMING_VALUE, nightDimming)
         if (videoUri != null && "content" != videoUri?.scheme) {
             outState.putLong(KEY_TIME, savedTime)
@@ -1259,7 +1263,15 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         return true
     }
 
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!overlayDelegate.isTouchLocked) return super.dispatchKeyEvent(event)
+        if (event.action == KeyEvent.ACTION_DOWN) overlayDelegate.showTouchUnlock()
+        return true
+    }
+
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        // Let Android handle accessibility hover events without invoking player gestures.
+        if (overlayDelegate.isTouchLocked) return super.dispatchGenericMotionEvent(event)
         val result = !isLoading && ::touchDelegate.isInitialized && touchDelegate.dispatchGenericMotionEvent(event)
         return if (result) true else super.dispatchGenericMotionEvent(event)
     }
@@ -1847,6 +1859,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
      */
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (overlayDelegate.isTouchLocked) return true
         return service != null && touchDelegate.onTouchEvent(event)
     }
 
@@ -2033,7 +2046,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
 
     override fun onClick(v: View) {
         when (v.id) {
-            R.id.orientation_toggle -> toggleOrientationLock()
+            R.id.player_touch_lock -> overlayDelegate.lockTouches()
             R.id.playlist_toggle -> overlayDelegate.togglePlaylist()
             R.id.player_overlay_forward -> {
                 jump(forward = true, long = false)
@@ -2097,10 +2110,6 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
 
     override fun onLongClick(v: View): Boolean {
         when (v.id) {
-            R.id.orientation_toggle -> {
-                orientationDelegate.displayOrientation()
-                return true
-            }
             R.id.player_overlay_forward -> {
                 jump(forward = true, long = true)
                 return true
@@ -2649,6 +2658,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         private const val RESULT_VIDEO_TRACK_LOST = RESULT_FIRST_USER + 3
         internal const val DEFAULT_FOV = 80f
         private const val KEY_TIME = "saved_time"
+        private const val KEY_TOUCH_LOCKED = "touch_locked"
         private const val KEY_LIST = "saved_list"
         private const val KEY_MEDIA_LIST = "media_list"
         private const val KEY_MEDIA_INDEX = "media_index"

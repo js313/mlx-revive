@@ -80,6 +80,7 @@ private const val ID_SAFE_MODE_LOCK = 21L
 private const val ID_SAFE_MODE_UNLOCK = 22L
 private const val ID_SHARE = 23L
 private const val ID_TRACK_SELECTION = 24L
+private const val ID_ORIENTATION = 25L
 @SuppressLint("ShowToast")
 class PlayerOptionsDelegate(val activity: FragmentActivity, val service: PlaybackService, private val showABReapeat:Boolean = true)  {
 
@@ -102,6 +103,9 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
     fun setup() {
         if (!this::recyclerview.isInitialized || PlayerController.playbackState == PlaybackStateCompat.STATE_STOPPED) return
         val options = mutableListOf<PlayerOption>()
+        if (activity is VideoPlayerActivity && !activity.isTv && !AndroidDevices.isChromeBook && !activity.displayManager.isOnRenderer) {
+            options.add(PlayerOption(ID_ORIENTATION, activity.overlayDelegate.orientationIcon, res.getString(R.string.lock_orientation)))
+        }
         if (video) options.add(PlayerOption(ID_LOCK_PLAYER, R.drawable.ic_lock_player, res.getString(R.string.lock)))
         options.add(PlayerOption(ID_SLEEP, R.drawable.ic_sleep, res.getString(R.string.sleep_title)))
         if (video) {
@@ -237,6 +241,10 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
             ID_ABREPEAT -> {
                 hide()
                 service.playlistManager.toggleABRepeat()
+            }
+            ID_ORIENTATION -> {
+                hide()
+                (activity as VideoPlayerActivity).toggleOrientationLock()
             }
             ID_LOCK_PLAYER -> {
                 hide()
@@ -431,6 +439,10 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val option = dataset[position]
             holder.binding.option = option
+            holder.itemView.setOnLongClickListener(if (option.id == ID_ORIENTATION) View.OnLongClickListener {
+                hide()
+                (activity as VideoPlayerActivity).orientationDelegate.displayOrientation()
+            } else null)
             when (option.id) {
                 ID_ABREPEAT -> abrBinding = holder.binding
                 ID_PASSTHROUGH -> ptBinding = holder.binding

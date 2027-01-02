@@ -379,6 +379,12 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
         touchAction = TOUCH_NONE
     }
 
+    fun cancelPendingGestures() {
+        handler.removeCallbacksAndMessages(null)
+        numberOfTaps = 0
+        clearTouchAction()
+    }
+
     private fun doVerticalTouchAction(y_changed: Float) {
         if (BuildConfig.DEBUG) Log.d(this::class.java.simpleName, "doVerticalTouchAction $y_changed // ${screenConfig.metrics.widthPixels} // ${3 * screenConfig.metrics.widthPixels / 7f} // $touchX")
         val rightAction = touchX.toInt() > 4 * screenConfig.metrics.widthPixels / 7f

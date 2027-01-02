@@ -243,5 +243,6 @@
             android:layout_height="match_parent"
             android:layout="@layout/player_screenshot" />
 
+    <include layout="@layout/player_touch_lock" />
 
 </FrameLayout>

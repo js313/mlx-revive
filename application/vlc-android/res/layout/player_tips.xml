@@ -103,14 +103,14 @@
             app:layout_constraintTop_toTopOf="@+id/tips_overlay_speed" />
 
     <View
-            android:id="@+id/tapIndicatorOrientation"
+            android:id="@+id/tapIndicatorTouchLock"
             android:layout_width="52dp"
             android:layout_height="52dp"
             android:background="?attr/ic_tips_tap"
-            app:layout_constraintBottom_toBottomOf="@+id/tips_orientation_toggle"
-            app:layout_constraintEnd_toEndOf="@+id/tips_orientation_toggle"
-            app:layout_constraintStart_toStartOf="@+id/tips_orientation_toggle"
-            app:layout_constraintTop_toTopOf="@+id/tips_orientation_toggle" />
+            app:layout_constraintBottom_toBottomOf="@+id/tips_touch_lock"
+            app:layout_constraintEnd_toEndOf="@+id/tips_touch_lock"
+            app:layout_constraintStart_toStartOf="@+id/tips_touch_lock"
+            app:layout_constraintTop_toTopOf="@+id/tips_touch_lock" />
 
     <View
             android:id="@+id/tapIndicatorPlay"
@@ -151,7 +151,7 @@
             android:contentDescription="@string/playback_speed"
             android:scaleType="fitCenter"
             app:layout_constraintBottom_toBottomOf="@+id/tips_overlay_play"
-            app:layout_constraintEnd_toStartOf="@+id/tips_orientation_toggle"
+            app:layout_constraintEnd_toStartOf="@+id/tips_touch_lock"
             app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@+id/tips_overlay_play"
@@ -159,9 +159,10 @@
             tools:visibility="visible" />
 
     <ImageView
-            android:id="@+id/tips_orientation_toggle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:id="@+id/tips_touch_lock"
+            android:layout_width="32dp"
+            android:layout_height="48dp"
+            android:padding="4dp"
             android:layout_gravity="center_vertical"
             android:visibility="visible"
             app:layout_constraintBottom_toBottomOf="@+id/tips_overlay_play"
@@ -169,7 +170,7 @@
             app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toEndOf="@+id/tips_overlay_speed"
             app:layout_constraintTop_toTopOf="@+id/tips_overlay_play"
-            app:srcCompat="@drawable/ic_player_rotate"
+            app:srcCompat="@drawable/ic_lock_player"
             tools:visibility="visible" />
 
     <ImageView
@@ -182,7 +183,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/tips_resize"
             app:layout_constraintHorizontal_bias="0.5"
-            app:layout_constraintStart_toEndOf="@+id/tips_orientation_toggle"
+            app:layout_constraintStart_toEndOf="@+id/tips_touch_lock"
             app:srcCompat="@drawable/ic_play_player"
             tools:visibility="visible" />
 

@@ -304,6 +304,9 @@
     <string name="tips_audio_sub">Audio tracks and subtitles</string>
     <string name="tips_play_description">Tap to play video</string>
     <string name="lock">Lock</string>
+    <string name="lock_player_controls">Lock controls</string>
+    <string name="unlock_player_controls">Unlock controls</string>
+    <string name="lock_player_controls_description">Tap to lock the controls. Tap the screen to show the padlock, then tap it to unlock.</string>
     <string name="tap">Tap to view</string>
     <string name="tap_to_remove">Tap to remove</string>
     <string name="tap_to_rearrange">Tap to rearrange</string>

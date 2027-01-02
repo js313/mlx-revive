@@ -76,7 +76,7 @@ class VideoTipsDelegate(private val player: VideoPlayerActivity) : OnClickListen
     private lateinit var tipsVolumeProgress: PlayerProgress
     private lateinit var overlayTipsLayout: ConstraintLayout
     private lateinit var tapIndicatorSpeed: View
-    private lateinit var tapIndicatorOrientation: View
+    private lateinit var tapIndicatorTouchLock: View
     private lateinit var tapIndicatorPlay: View
     private lateinit var tapIndicatorRatio: View
     private lateinit var tapIndicatorAdvanced: View
@@ -108,7 +108,7 @@ class VideoTipsDelegate(private val player: VideoPlayerActivity) : OnClickListen
         tipsVolumeProgress = player.findViewById(R.id.tipsVolumeProgress)
         overlayTipsLayout = player.findViewById(R.id.overlayTipsLayout)
         tapIndicatorSpeed = player.findViewById(R.id.tapIndicatorSpeed)
-        tapIndicatorOrientation = player.findViewById(R.id.tapIndicatorOrientation)
+        tapIndicatorTouchLock = player.findViewById(R.id.tapIndicatorTouchLock)
         tapIndicatorPlay = player.findViewById(R.id.tapIndicatorPlay)
         tapIndicatorRatio = player.findViewById(R.id.tapIndicatorRatio)
         tapIndicatorAdvanced = player.findViewById(R.id.tapIndicatorAdvanced)
@@ -144,7 +144,7 @@ class VideoTipsDelegate(private val player: VideoPlayerActivity) : OnClickListen
      */
     private fun getTapIndicators() = arrayOf(
         tapIndicatorSpeed,
-        tapIndicatorOrientation,
+        tapIndicatorTouchLock,
         tapIndicatorPlay,
         tapIndicatorRatio,
         tapIndicatorAdvanced
@@ -377,9 +377,9 @@ class VideoTipsDelegate(private val player: VideoPlayerActivity) : OnClickListen
                 v.background = ContextCompat.getDrawable(player, R.drawable.tips_tap)
                 currentControl = v.id
             }
-            R.id.tapIndicatorOrientation -> {
-                helpTitle.setText(R.string.lock_orientation)
-                helpDescription.setText(R.string.lock_orientation_description)
+            R.id.tapIndicatorTouchLock -> {
+                helpTitle.setText(R.string.lock_player_controls)
+                helpDescription.setText(R.string.lock_player_controls_description)
                 v.background = ContextCompat.getDrawable(player, R.drawable.tips_tap)
                 currentControl = v.id
             }

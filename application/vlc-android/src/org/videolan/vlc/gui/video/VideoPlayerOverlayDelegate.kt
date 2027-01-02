@@ -31,7 +31,9 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Build
+import android.view.GestureDetector
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -48,6 +50,8 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
@@ -156,6 +160,13 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
     fun isPlaylistAdapterInitialized() = ::playlistAdapter.isInitialized
 
     private var orientationLockedBeforeLock: Boolean = false
+    var isTouchLocked = false
+        private set
+    private val touchLockOverlay: View by lazy { player.findViewById(R.id.touch_lock_overlay) }
+    private val touchUnlock: View by lazy { player.findViewById(R.id.player_touch_unlock) }
+    private val fadeTouchUnlock = Runnable {
+        touchUnlock.animate().alpha(0f).setDuration(200L).withEndAction { touchUnlock.setInvisible() }
+    }
     lateinit var closeButton: View
     lateinit var playlistContainer: View
     var hingeArrowRight: ImageView? = null
@@ -413,7 +424,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
 
         var visibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
         var navbar = 0
-        if (dim || player.isLocked) {
+        if (dim || player.isLocked || isTouchLocked) {
             player.window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
             navbar = navbar or (View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LOW_PROFILE or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
             if (VlcMigrationHelper.isKitKatOrLater) visibility = visibility or View.SYSTEM_UI_FLAG_IMMERSIVE
@@ -444,6 +455,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
      * show overlay
      */
     fun showOverlayTimeout(timeout: Int) {
+        if (isTouchLocked) return
         player.service?.let { service ->
             if (player.tipsDelegate.currentTip != null) return
             if (player.isInPictureInPictureMode) return
@@ -680,8 +692,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
             }
             abRepeatAddMarker.setOnClickListener(player)
             hudBinding.playerOverlaySpeed.setOnClickListener(if (enabled) player else null)
-            hudBinding.orientationToggle.setOnClickListener(if (enabled) player else null)
-            hudBinding.orientationToggle.setOnLongClickListener(if (enabled) player else null)
+            hudBinding.playerTouchLock.setOnClickListener(if (enabled) player else null)
             hudBinding.swipeToUnlock.setOnStartTouchingListener { showOverlayTimeout(VideoPlayerActivity.OVERLAY_INFINITE) }
             hudBinding.swipeToUnlock.setOnStopTouchingListener { showOverlayTimeout(Settings.videoHudDelay * 1000) }
             hudBinding.swipeToUnlock.setOnUnlockListener {
@@ -740,7 +751,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
     fun resetHudLayout() {
         if (!::hudBinding.isInitialized) return
         if (!player.isTv && !AndroidDevices.isChromeBook) {
-            hudBinding.orientationToggle.setVisible()
+            hudBinding.playerTouchLock.setVisible()
         }
     }
 
@@ -755,26 +766,19 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
         hudBinding.playerOverlayForward.setOnKeyListener(OnRepeatListenerKey(clickListener = player, listenerLifecycle = player.lifecycle))
     }
 
-    fun updateOrientationIcon() {
-        if (::hudBinding.isInitialized) {
-            val drawable = if (!player.orientationMode.locked) {
-                R.drawable.ic_player_rotate
-            } else if (player.orientationMode.orientation == ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE || player.orientationMode.orientation == ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE || player.orientationMode.orientation == ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE) {
-                R.drawable.ic_player_lock_landscape
-            } else {
-                R.drawable.ic_player_lock_portrait
-            }
-            hudBinding.orientationToggle.setImageDrawable(ContextCompat.getDrawable(player, drawable))
+    val orientationIcon: Int
+        get() = if (!player.orientationMode.locked) R.drawable.ic_player_rotate else when (player.orientationMode.orientation) {
+            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
+            ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE,
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE -> R.drawable.ic_player_lock_landscape
+            else -> R.drawable.ic_player_lock_portrait
         }
+
+    fun updateOrientationIcon() {
         if (::hudRightBinding.isInitialized) {
             if (!player.isLocked && player.orientationMode.locked && Settings.getInstance(player).getBoolean(SHOW_ORIENTATION_BUTTON, true)) {
-                val drawable = if (player.orientationMode.orientation == ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE || player.orientationMode.orientation == ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE || player.orientationMode.orientation == ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE) {
-                    R.drawable.ic_player_lock_landscape
-                } else {
-                    R.drawable.ic_player_lock_portrait
-                }
                 hudRightBinding.orientationQuickAction.setVisible()
-                hudRightBinding.orientationQuickAction.chipIcon = ContextCompat.getDrawable(player, drawable)
+                hudRightBinding.orientationQuickAction.chipIcon = ContextCompat.getDrawable(player, orientationIcon)
             } else hudRightBinding.orientationQuickAction.setGone()
         }
     }
@@ -851,7 +855,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
                 applyMargin(hudBinding.playerOverlayRewind, 0, true)
                 applyMargin(hudBinding.playlistNext, 0, false)
                 applyMargin(hudBinding.playerOverlayForward, 0, false)
-                applyMargin(hudBinding.orientationToggle, 0, false)
+                applyMargin(hudBinding.playerTouchLock, 0, false)
                 applyMargin(hudBinding.playerResize, 0, true)
             } else {
                 hudBinding.playerSpaceLeft.setVisible()
@@ -863,7 +867,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
                 applyMargin(hudBinding.playerOverlayRewind, largeMargin.toInt(), true)
                 applyMargin(hudBinding.playlistNext, largeMargin.toInt(), false)
                 applyMargin(hudBinding.playerOverlayForward, largeMargin.toInt(), false)
-                applyMargin(hudBinding.orientationToggle, smallMargin.toInt(), false)
+                applyMargin(hudBinding.playerTouchLock, smallMargin.toInt(), false)
                 applyMargin(hudBinding.playerResize, smallMargin.toInt(), true)
             }
         }
@@ -960,7 +964,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
                 hudBinding.playlistPrevious.visibility = if (show) View.VISIBLE else View.INVISIBLE
                 hudBinding.playlistNext.visibility = if (show) View.VISIBLE else View.INVISIBLE
             }
-            hudBinding.orientationToggle.visibility = if (player.isTv || AndroidDevices.isChromeBook) View.INVISIBLE else if (show) View.VISIBLE else View.INVISIBLE
+            hudBinding.playerTouchLock.visibility = if (show && !player.isTv && !AndroidDevices.isChromeBook) View.VISIBLE else View.INVISIBLE
             if (!show) hudBinding.playerOverlaySeekbar.disableAccessibilityEvents() else hudBinding.playerOverlaySeekbar.enableAccessibilityEvents()
         }
         if (::hudRightBinding.isInitialized) {
@@ -1040,6 +1044,59 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
     fun toggleOverlay() {
         if (!player.isShowing) showOverlay()
         else hideOverlay(true)
+    }
+
+    // Separate from the options menu's swipe/PIN lock: only the padlock receives taps.
+    @SuppressLint("ClickableViewAccessibility")
+    fun lockTouches() {
+        if (isTouchLocked || player.isLocked) return
+        isTouchLocked = true
+        player.touchDelegate.cancelPendingGestures()
+        hideOverlay(true)
+        playerUiContainer.setInvisible()
+        player.rootView?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        touchLockOverlay.setVisible()
+        touchLockOverlay.setOnTouchListener { _, event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) showTouchUnlock()
+            true
+        }
+        // The first down goes to the overlay if the button is hidden. A drag,
+        // long press or additional pointer must never turn into an unlock.
+        val taps = GestureDetector(player, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: MotionEvent): Boolean {
+                showTouchUnlock()
+                return true
+            }
+
+            override fun onSingleTapUp(e: MotionEvent) = touchUnlock.performClick()
+        })
+        touchUnlock.setOnTouchListener { _, event ->
+            taps.onTouchEvent(event)
+            true
+        }
+        touchUnlock.setOnClickListener {
+            touchUnlock.removeCallbacks(fadeTouchUnlock)
+            touchUnlock.animate().cancel()
+            touchUnlock.setInvisible()
+            touchLockOverlay.setGone()
+            isTouchLocked = false
+            player.rootView?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            playerUiContainer.setVisible()
+            showOverlay()
+        }
+        if (player.isTalkbackIsEnabled()) showTouchUnlock()
+    }
+
+    fun showTouchUnlock() {
+        if (!isTouchLocked || player.isInPictureInPictureMode) return
+        val insets = ViewCompat.getRootWindowInsets(touchLockOverlay)
+                ?.getInsets(WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.systemGestures())
+        touchLockOverlay.setPadding(maxOf(16.dp, insets?.left ?: 0), maxOf(16.dp, insets?.top ?: 0), 0, 0)
+        touchUnlock.removeCallbacks(fadeTouchUnlock)
+        touchUnlock.animate().cancel()
+        touchUnlock.alpha = 1f
+        touchUnlock.setVisible()
+        if (!player.isTalkbackIsEnabled()) touchUnlock.postDelayed(fadeTouchUnlock, 3000L)
     }
 
     /**
